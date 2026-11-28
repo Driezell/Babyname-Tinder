@@ -2,8 +2,8 @@
 -- Plak dit in Supabase → SQL Editor → New query → Run. Je kunt het veilig vaker draaien.
 --
 -- Beveiliging:
--- - Alleen ingelogde gebruikers zien iets. Nieuwe aanmeldingen zet je uit in Supabase,
---   en jullie twee e-mailadressen voeg je zelf toe (zie SETUP.md).
+-- - Alleen e-mailadressen op de gastenlijst (private.allowed_emails) krijgen een account;
+--   elk ander adres wordt bij het inloggen geweigerd. Alleen ingelogde gebruikers zien iets.
 -- - Iedereen schrijft alleen in zijn eigen rij. Er is geen verwijderregel, dus de app kan
 --   geen swipes of eigen namen wissen.
 
@@ -53,3 +53,35 @@ begin
     alter publication supabase_realtime add table public.custom_names;
   end if;
 end $$;
+
+-- Gastenlijst: alleen deze e-mailadressen kunnen inloggen. De app kan deze lijst niet lezen.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create table if not exists private.allowed_emails (
+  email text primary key check (email = lower(email))
+);
+revoke all on private.allowed_emails from public, anon, authenticated;
+
+create or replace function private.only_allowed_emails()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.email is null or not exists (select 1 from private.allowed_emails a where a.email = lower(new.email)) then
+    raise exception 'Dit e-mailadres staat niet op de gastenlijst';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function private.only_allowed_emails() from public, anon, authenticated;
+
+drop trigger if exists only_allowed_emails on auth.users;
+create trigger only_allowed_emails
+  before insert on auth.users
+  for each row execute function private.only_allowed_emails();
+
+-- Iemand toegang geven (kleine letters):
+-- insert into private.allowed_emails (email) values ('jij@example.com'), ('partner@example.com');

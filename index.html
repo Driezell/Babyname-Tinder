@@ -286,7 +286,7 @@ addBad:'Gebruik alleen letters, een spatie, koppelteken of apostrof (max. 30 tek
 addExisted:k=>`${k} stond al in de lijst. Ik heb hem bij je favorieten gezet.`,added:n=>`${n} is toegevoegd aan je favorieten.`,
 offline:'Even geen verbinding. Je swipes staan veilig op deze telefoon en worden verstuurd zodra het weer lukt.',
 dbDown:'De database is niet bereikbaar. Is het Supabase-project gepauzeerd? Je kunt gewoon swipen; alles wordt later verstuurd.',
-authRate:'Te veel pogingen achter elkaar. Wacht een minuut en probeer het opnieuw.',authNoAccess:'Dit e-mailadres heeft geen toegang. Gebruik het adres dat in Supabase is toegevoegd.',
+authRate:'Te veel pogingen achter elkaar. Wacht een minuut en probeer het opnieuw.',authNoAccess:'Dit e-mailadres staat niet op de gastenlijst. Gebruik het adres dat is toegevoegd.',
 authBadCode:'Deze code klopt niet of is verlopen. Vraag een nieuwe code aan.',authNet:'Geen verbinding met de server. Controleer je internet, of het Supabase-project staat op pauze.',
 authOther:m=>'Dat lukte niet: '+m,unknown:'onbekende fout',sending:'Code wordt verstuurd...',sentTo:e=>`Verstuurd naar ${e}. Kijk ook in je spam.`,
 fullCode:'Typ de hele code.',checking:'Even controleren...',libFail:'De inlogdienst kon niet laden. Controleer je internet en herlaad de pagina.',
@@ -323,7 +323,7 @@ addBad:'Use only letters, a space, a hyphen or an apostrophe (max. 30 characters
 addExisted:k=>`${k} was already on the list. It's now in your favourites.`,added:n=>`${n} has been added to your favourites.`,
 offline:'No connection right now. Your swipes are safe on this phone and will be sent as soon as possible.',
 dbDown:"The database can't be reached. Is the Supabase project paused? You can keep swiping; everything is sent later.",
-authRate:'Too many attempts in a row. Wait a minute and try again.',authNoAccess:"This email address doesn't have access. Use the address that was added in Supabase.",
+authRate:'Too many attempts in a row. Wait a minute and try again.',authNoAccess:"This email address isn't on the guest list. Use the address that was added.",
 authBadCode:'This code is wrong or has expired. Request a new code.',authNet:"Can't reach the server. Check your internet connection, or the Supabase project may be paused.",
 authOther:m=>'That did not work: '+m,unknown:'unknown error',sending:'Sending code...',sentTo:e=>`Sent to ${e}. Check your spam folder too.`,
 fullCode:'Enter the whole code.',checking:'Checking...',libFail:"The login service couldn't load. Check your internet connection and reload the page.",
@@ -611,7 +611,7 @@ function showAuth(step){['f1','f2','f3'].forEach(f=>$('#'+f).hidden=f!==step);$(
 function authError(e){
   const m=String(e&&e.message||'').toLowerCase(),st=e&&e.status;
   if(st===429||m.includes('rate')||m.includes('seconds'))return T('authRate');
-  if(m.includes('signup')||m.includes('not allowed')||m.includes('not found'))return T('authNoAccess');
+  if(m.includes('signup')||m.includes('not allowed')||m.includes('not found')||m.includes('database error')||m.includes('gastenlijst'))return T('authNoAccess');
   if(m.includes('expired')||m.includes('invalid')||m.includes('token'))return T('authBadCode');
   if(m.includes('fetch')||m.includes('network'))return T('authNet');
   return T('authOther')(e&&e.message||T('unknown'));
@@ -622,7 +622,7 @@ function initCloud(){
   $('#email').value=lastEmail;
   $('#f1').onsubmit=async e=>{e.preventDefault();const email=$('#email').value.trim().toLowerCase();if(!email)return;
     const btn=e.submitter||$('#f1 button');btn.disabled=true;$('#authmsg').textContent=T('sending');
-    const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});btn.disabled=false;
+    const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});btn.disabled=false;
     if(error){$('#authmsg').textContent=authError(error);return}
     lastEmail=email;saveLocal();$('#otpto').textContent=T('sentTo')(email);showAuth('f2')};
   $('#f2').onsubmit=async e=>{e.preventDefault();const token=$('#otp').value.replace(/\D/g,'');if(token.length<6){$('#authmsg').textContent=T('fullCode');return}
