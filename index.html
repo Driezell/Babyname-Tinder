@@ -62,7 +62,10 @@ main{position:relative;min-height:0}
 .tip{text-align:center;font-size:14px;color:var(--soft);margin:0 0 10px;white-space:nowrap}
 .tip b{color:var(--ink);font-weight:600}
 .acts{display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,16px);padding-bottom:12px}
-.rb.veto{color:var(--fill)}
+.rb.veto{color:var(--fill);position:relative}
+.rb.veto.out{opacity:.45}
+.vbadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;padding:0 5px;background:var(--fill);color:#fff;font:700 11px/18px Figtree,sans-serif}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);z-index:7;width:min(92vw,420px);background:var(--ink);color:var(--card);border-radius:14px;padding:12px 16px;font-size:15px;text-align:center}
 .chip.v{text-decoration:line-through;color:var(--soft)}
 .chip.v small{text-decoration:none;display:inline-block;margin-left:6px;color:var(--fill);font-weight:600}
 .rb{display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--line);background:var(--card);transition:transform .12s}
@@ -142,7 +145,7 @@ details li{margin-bottom:6px}
       <div id="deck"></div>
       <p class="tip" id="tip" data-th="tip"></p>
       <div class="acts">
-        <button class="rb sm veto" id="bVeto" data-ta="aVeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg></button>
+        <button class="rb sm veto" id="bVeto" data-ta="aVeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg><span class="vbadge" id="vleft"></span></button>
         <button class="rb big no" id="bNo" data-ta="aNo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <button class="rb sm un" id="bUndo" data-ta="aUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h5"/><path d="M4.8 9A8 8 0 1 1 4 13"/></svg></button>
         <button class="rb mid sup" id="bSup" data-ta="aSup"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.8 5.9 6.2.7-4.6 4.3 1.3 6.2L12 17l-5.7 3.1 1.3-6.2L3 9.6l6.2-.7z"/></svg></button>
@@ -197,6 +200,7 @@ details li{margin-bottom:6px}
         <button class="btn ghost" id="resetNo" data-t="resetNo"></button>
         <h3 style="margin-top:18px"><span data-t="vetoTitle"></span> <span id="vetoc"></span></h3>
         <p data-t="vetoHint"></p>
+        <p class="msg" id="vrule"></p>
         <div class="chips" id="vetos"></div>
       </div>
       <details>
@@ -211,6 +215,7 @@ details li{margin-bottom:6px}
     <button class="tab" role="tab" data-v="share" aria-controls="v-share" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M11 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></svg><span data-t="tabShare"></span></button>
   </nav>
 </div>
+<div class="toast" id="toast" hidden role="status"></div>
 <div id="over" hidden role="dialog" aria-modal="true" aria-label="Match"></div>
 <p class="sr" id="sr" aria-live="polite"></p>
 <div class="auth" id="auth" hidden>
@@ -266,7 +271,7 @@ const $=s=>document.querySelector(s);
 const E=window.NAMES_EN||{origins:{},meanings:{}};
 const I18N={
 nl:{title:'Zusje voor Zoey',h1:'Zusje voor <i>Zoey</i>',tip:'<b>&larr;</b> nee &middot; <b>&darr;</b> nooit &middot; <b>&uarr;</b> top &middot; ja <b>&rarr;</b>',
-aNo:'Nee',aVeto:'Absoluut niet',veto:'NOOIT',vetoTitle:"Veto's",vetoHint:'Namen met een veto zien jullie allebei niet meer en worden nooit een match. Tik op een van jouw veto\'s om hem in te trekken.',vetoNone:"Nog geen veto's.",vetoBy:l=>`veto van ${l}`,yourVeto:'jouw veto',aUndo:'Ongedaan maken',aSup:'Topfavoriet',aYes:'Ja',tabSwipe:'Swipen',tabMatches:'Matches',tabShare:'Delen',navLabel:'Onderdelen',
+aNo:'Nee',aVeto:'Absoluut niet',veto:'NOOIT',vetoTitle:"Veto's",vetoHint:'Namen met een veto zien jullie allebei niet meer en worden nooit een match. Tik op een van jouw veto\'s om hem in te trekken.',vetoNone:"Nog geen veto's.",vetoBy:l=>`veto van ${l}`,yourVeto:'jouw veto',noVeto:n=>`Je veto's zijn op. Over ${n} ${n===1?'stem':'stemmen'} krijg je er 5 bij. Of trek een veto in onder Delen.`,vetoRule:(l,a,n)=>`Nog ${l} van ${a} over. Je krijgt 5 veto's per 100 stemmen; de volgende 5 over ${n} ${n===1?'stem':'stemmen'}.`,aUndo:'Ongedaan maken',aSup:'Topfavoriet',aYes:'Ja',tabSwipe:'Swipen',tabMatches:'Matches',tabShare:'Delen',navLabel:'Onderdelen',
 mTitle:'Jullie matches',favTitle:'Jouw favorieten',favHint:'Tik op een naam om hem terug in de stapel te leggen.',
 addTitle:'Zelf een naam bedacht?',addHint:'Hij komt bij jouw favorieten en bovenaan de stapel van je partner.',addName:'Naam',addPh:'Bijvoorbeeld Lieve',
 addMean:'Betekenis <span class="opt">(mag leeg)</span>',addBtn:'Toevoegen',shTitle:'Samen swipen',logout:'Uitloggen',
@@ -303,7 +308,7 @@ authOther:m=>'Dat lukte niet: '+m,unknown:'onbekende fout',sending:'Code wordt v
 fullCode:'Typ de hele code.',checking:'Even controleren...',libFail:'De inlogdienst kon niet laden. Controleer je internet en herlaad de pagina.',
 noList:'Namenlijst niet geladen',reload:'Herlaad de pagina.'},
 en:{title:'A Sister for Zoey',h1:'A sister for <i>Zoey</i>',tip:'<b>&larr;</b> no &middot; <b>&darr;</b> never &middot; <b>&uarr;</b> top &middot; yes <b>&rarr;</b>',
-aNo:'No',aVeto:'Absolutely not',veto:'NEVER',vetoTitle:'Vetoes',vetoHint:'Neither of you will see vetoed names again, and they can never become a match. Tap one of your vetoes to withdraw it.',vetoNone:'No vetoes yet.',vetoBy:l=>`vetoed by ${l}`,yourVeto:'your veto',aUndo:'Undo',aSup:'Top pick',aYes:'Yes',tabSwipe:'Swipe',tabMatches:'Matches',tabShare:'Share',navLabel:'Sections',
+aNo:'No',aVeto:'Absolutely not',veto:'NEVER',vetoTitle:'Vetoes',vetoHint:'Neither of you will see vetoed names again, and they can never become a match. Tap one of your vetoes to withdraw it.',vetoNone:'No vetoes yet.',vetoBy:l=>`vetoed by ${l}`,yourVeto:'your veto',noVeto:n=>`You're out of vetoes. You get 5 more in ${n} ${n===1?'vote':'votes'}, or withdraw one under Share.`,vetoRule:(l,a,n)=>`${l} of ${a} left. You get 5 vetoes per 100 votes; the next 5 in ${n} ${n===1?'vote':'votes'}.`,aUndo:'Undo',aSup:'Top pick',aYes:'Yes',tabSwipe:'Swipe',tabMatches:'Matches',tabShare:'Share',navLabel:'Sections',
 mTitle:'Your matches',favTitle:'Your favourites',favHint:'Tap a name to put it back in the stack.',
 addTitle:'Thought of a name yourself?',addHint:"It goes into your favourites and to the top of your partner's stack.",addName:'Name',addPh:'For example Lieve',
 addMean:'Meaning <span class="opt">(optional)</span>',addBtn:'Add',shTitle:'Swipe together',logout:'Log out',
@@ -378,6 +383,12 @@ function partnerVetoes(){const s=new Set();Object.values(remote).forEach(v=>(v.v
 function vetoedBy(n){const ls=[];Object.entries(remote).forEach(([id,v])=>{if((v.v||[]).includes(n))ls.push(labels[id]||T('partner'))});if(codeP&&(codeP.v||[]).includes(n))ls.push(T('partnerCode'));return ls}
 const avail=n=>(!strict||!info(n).c)&&!partnerVetoes().has(n);
 const open=n=>!L.has(n)&&!N.has(n)&&!V.has(n);
+// 5 vetoes to start, 5 more for every 100 votes (every swipe counts). Withdrawing a veto frees its slot.
+const votes=()=>L.size+N.size+V.size;
+const vetoAllowed=()=>5*(Math.floor(votes()/100)+1);
+const vetoLeft=()=>Math.max(0,vetoAllowed()-V.size);
+const nextVetoIn=()=>100-votes()%100;
+let toastT=null;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)}
 function rebuildQueue(){queue=queue.filter(n=>open(n)&&avail(n));const inQ=new Set(queue);const fresh=allNames().map(x=>x.n).filter(n=>open(n)&&avail(n)&&!inQ.has(n));const mine=fresh.filter(n=>CUSTOM.has(n));queue=mine.concat(queue,shuffle(fresh.filter(n=>!CUSTOM.has(n))))}
 function saveLocal(){store.set({l:[...L],s:[...SP],n:[...N],v:[...V],p:codeP,strict,h:hist,c:[...CUSTOM.values()],o:owner,e:lastEmail})}
 let lastEmail=typeof saved.e==='string'?saved.e:'';
@@ -417,6 +428,7 @@ function renderDeck(){
   }
   ['#bNo','#bYes','#bSup','#bVeto'].forEach(s=>$(s).disabled=!queue.length);
   $('#bUndo').disabled=!hist.length;
+  const vl=vetoLeft();$('#vleft').textContent=vl;$('#bVeto').classList.toggle('out',!vl);
   $('#tip').hidden=L.size+N.size>=5||!queue.length;
 }
 function renderHeader(){
@@ -480,7 +492,7 @@ function renderShare(){
   $('#strictn').textContent=T('strictN')(nStrict,all.length);
   $('#notxt').textContent=T('noTxt')(N.size);
   $('#resetNo').disabled=!N.size;
-  $('#vetoc').textContent=`(${V.size})`;
+  $('#vetoc').textContent=`(${V.size})`;$('#vrule').textContent=T('vetoRule')(vetoLeft(),vetoAllowed(),nextVetoIn());
   $('#vetos').innerHTML=V.size?[...V].sort((a,b)=>a.localeCompare(b)).map(n=>`<button class="chip v" data-unveto="${esc(n)}">${esc(n)}</button>`).join(''):`<p class="sub">${T('vetoNone')}</p>`;
   $('#whyh').textContent=T('whyH')(NAMES.length);
   $('#customn').textContent=T('customN')(CUSTOM.size);
@@ -488,7 +500,9 @@ function renderShare(){
 function renderAll(){renderDeck();renderHeader();renderMatches();renderShare()}
 
 function decide(kind){
-  if(busy)return;const el=$('#deck .card:last-child');if(!el)return;busy=true;
+  if(busy)return;const el=$('#deck .card:last-child');if(!el)return;
+  if(kind==='veto'&&!vetoLeft()){toast(T('noVeto')(nextVetoIn()));el.style.transition='transform .25s';el.style.transform='';['--y','--n','--s','--v'].forEach(v=>el.style.setProperty(v,0));return}
+  busy=true;
   const w=innerWidth*1.2,t=kind==='yes'?`translate(${w}px,40px) rotate(24deg)`:kind==='no'?`translate(${-w}px,40px) rotate(-24deg)`:kind==='veto'?`translate(0,${innerHeight}px)`:`translate(0,${-innerHeight}px)`;
   el.classList.add('show-'+kind);el.style.transition='transform .3s ease-in,opacity .3s';el.style.transform=t;el.style.opacity='0';
   setTimeout(()=>{busy=false;commit(el.dataset.n,kind)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:280);
