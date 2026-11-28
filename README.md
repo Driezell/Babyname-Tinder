@@ -12,6 +12,7 @@ Tinder-achtige babynamen-app voor twee telefoons, in het Nederlands en het Engel
 - `index.html`: de app.
 - `names.js`: de namenlijst.
 - `names-en.js`: Engelse vertaling van herkomst en betekenis. Een ontbrekende vertaling valt terug op het Nederlands.
+- `names-zh.js`: Chinese schrijfwijze (vereenvoudigde karakters) per naam; de pinyin wordt per teken uit een tabel opgebouwd.
 - `config.js`: Supabase-adres en publieke sleutel.
 - `supabase/schema.sql`: database en toegangsregels.
 

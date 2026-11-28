@@ -43,6 +43,9 @@ main{position:relative;min-height:0}
 .inner::after{content:"";position:absolute;inset:4px;border:1px solid var(--line);border-radius:12px;opacity:.55;pointer-events:none}
 .pre{font:italic 400 26px/1 "Instrument Serif",Georgia,serif;color:var(--soft);margin:0 0 4px}
 .nm{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:.95;letter-spacing:-.02em;margin:0;color:var(--ink)}
+.zh{margin:8px 0 0;font:500 19px/1.3 'PingFang SC','Hiragino Sans GB','Noto Sans SC','Microsoft YaHei',sans-serif;color:var(--ink);letter-spacing:.04em}
+.zh span{font:400 15px/1.3 Figtree,system-ui,sans-serif;color:var(--soft);letter-spacing:0;margin-left:6px}
+.zhs{font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif}
 .mean{font:italic 400 24px/1.2 "Instrument Serif",Georgia,serif;margin:16px 0 6px}
 .orig{font-size:14px;color:var(--soft);margin:0}
 .hint{font-size:13px;margin:12px 0 0;padding:4px 10px;border-radius:99px;background:var(--panel);color:var(--soft)}
@@ -130,7 +133,7 @@ details li{margin-bottom:6px}
 .lang button{border:0;background:none;padding:8px 14px;min-height:44px;font-weight:600;font-size:14px;color:var(--soft)}
 .lang button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .lang.top{display:flex;width:max-content;margin:-4vh 0 18px auto}
-@media (max-height:620px){.sprig{display:none}.mean{margin-top:10px;font-size:21px}.pre{font-size:22px}.inner{padding:14px 12px}.rb.big{width:56px;height:56px}.rb.mid{width:48px;height:48px}.rb.sm{width:44px;height:44px}.acts{padding-bottom:8px}.tip{margin-bottom:6px}}
+@media (max-height:620px){.zh{margin-top:4px;font-size:17px}.sprig{display:none}.mean{margin-top:10px;font-size:21px}.pre{font-size:22px}.inner{padding:14px 12px}.rb.big{width:56px;height:56px}.rb.mid{width:48px;height:48px}.rb.sm{width:44px;height:44px}.acts{padding-bottom:8px}.tip{margin-bottom:6px}}
 @media (prefers-reduced-motion:reduce){.card,.rb{transition:none!important}}
 </style>
 </head>
@@ -193,6 +196,7 @@ details li{margin-bottom:6px}
       <div class="panel">
         <h3 data-t="listTitle"></h3>
         <label class="switch"><input type="checkbox" id="strict"><span><span data-t="strict"></span> <span id="strictn" class="msg"></span></span></label>
+        <label class="switch" style="margin-top:12px"><input type="checkbox" id="showzh"><span><span data-t="showZh"></span> <span class="msg" data-t="zhNote"></span></span></label>
       </div>
       <div class="panel">
         <h3 data-t="againTitle"></h3>
@@ -254,6 +258,7 @@ details li{margin-bottom:6px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script src="names.js"></script>
 <script src="names-en.js"></script>
+<script src="names-zh.js"></script>
 <script>
 {
 const NAMES=(window.NAMES_RAW||'').trim().split('\n').map(r=>{const[n,o,m,c]=r.split('|').map(s=>(s||'').trim());return{n,o,m,c}}).filter(x=>x.n);
@@ -263,6 +268,10 @@ const BY=new Map(NAMES.map(x=>[x.n,x]));
 const NAME_RE=/^[\p{L}][\p{L}' -]{0,29}$/u;
 const okName=n=>typeof n==='string'&&NAME_RE.test(n);
 const CUSTOM=new Map();
+// Chinese suggestion per name: characters plus pinyin built from a per-character table.
+const ZH_P=new Map(String(window.ZH_PINYIN||'').split(' ').filter(Boolean).map(t=>[t[0],t.slice(1)]));
+const ZH=new Map(String(window.NAMES_ZH_RAW||'').trim().split('\n').map(r=>r.split('|')).filter(r=>r[1]).map(([n,h])=>[n,h]));
+function zhOf(n){const h=ZH.get(n);if(!h)return null;let o='';for(const[i,c]of[...h].entries()){const y=ZH_P.get(c);if(!y)return{h,p:''};o+=(i&&/^[aeoāáǎàēéěèōóǒò]/.test(y)?"'":'')+y}return{h,p:o.charAt(0).toUpperCase()+o.slice(1)}}
 const info=n=>BY.get(n)||CUSTOM.get(n)||{n,o:'Eerder bewaard',m:'',c:''};
 const allNames=()=>NAMES.concat([...CUSTOM.values()].filter(x=>!BY.has(x.n)));
 function tidy(s){s=String(s||'').trim().replace(/\s+/g,' ');return s?s.charAt(0).toLocaleUpperCase('nl')+s.slice(1):s}
@@ -277,7 +286,7 @@ addTitle:'Zelf een naam bedacht?',addHint:'Hij komt bij jouw favorieten en boven
 addMean:'Betekenis <span class="opt">(mag leeg)</span>',addBtn:'Toevoegen',shTitle:'Samen swipen',logout:'Uitloggen',
 codeTitle:'Koppelen met een code',myCode:'Jouw code',copy:'Kopieer mijn code',orLink:'Of stuur deze link:',pCode:'Code van je partner',pPh:'Plak hier de code',
 cmp:'Vergelijk',unlink:'Ontkoppel code',codeHelp:'Stuur je code via WhatsApp en plak de code die je terugkrijgt. Na meer swipen: opnieuw uitwisselen.',
-langTitle:'Taal',listTitle:'Namenlijst',strict:'Alleen namen die precies gelijk klinken',againTitle:'Nog eens kijken',resetNo:"Leg alle nee's terug in de stapel",
+langTitle:'Taal',showZh:'Toon Chinese naam (karakters en pinyin)',zhNote:'Een klankvoorstel in vereenvoudigd Chinees, geen officiële Chinese naam.',listTitle:'Namenlijst',strict:'Alleen namen die precies gelijk klinken',againTitle:'Nog eens kijken',resetNo:"Leg alle nee's terug in de stapel",
 why:'<li>Alle namen moeten in het Nederlands en het Engels hetzelfde klinken, zoals Zoey.</li><li>Afgevallen: namen met een J of G (Julia: "Juu-lia" tegenover "Djoe-lia") en namen met ui, ij of oe.</li><li><b>Klinkt gelijk</b>: geen au, ou, ei of th, geen V of W aan het begin, en dezelfde klemtoon.</li><li><b>Klein verschil</b>: de kaart zegt wat er verschilt. Bijvoorbeeld een klinker (Iris: "Ie-ris" tegenover "Ai-ris"), de klemtoon (Sophie), de u (Luna), een eind-e (Rose), een V of W (Vera) of th (Thea).</li><li>Lucy, Ruby en Sunny tellen als gelijk: Nederlanders zeggen die op z\'n Engels.</li><li>Zoë en namen die erop rijmen zijn weggelaten. Namen met dezelfde eindklank als Zoey krijgen een seintje, want "Zoey &amp; Evie" klinkt als een rijmpje.</li><li>Betekenissen zijn de meest gangbare uitleg. Waar die onzeker is, staat er geen.</li><li>Jullie swipes worden per naam bewaard. Komen er later namen bij, dan blijven alle likes en matches staan.<span id="customn"></span></li>',
 authSub:'Swipe samen door ruim 1000 namen. Log in met je e-mailadres en wachtwoord.',password:'Wachtwoord',forgot:'Wachtwoord vergeten? Vraag om een nieuw tijdelijk wachtwoord.',newPwTitle:'Kies je eigen wachtwoord',newPwHelp:'Minimaal 8 tekens. Daarna werkt het tijdelijke wachtwoord niet meer.',save:'Opslaan',cancel:'Annuleren',changePw:'Wachtwoord wijzigen',pwShort:'Gebruik minimaal 8 tekens.',pwSame:'Kies een ander wachtwoord dan het vorige.',pwSaved:'Je nieuwe wachtwoord is opgeslagen.',badLogin:'E-mailadres of wachtwoord klopt niet.',loggingIn:'Even inloggen...',email:'E-mailadres',sendCode:'Stuur code',
 otp:'Code uit de e-mail',login:'Inloggen',otherEmail:'Ander e-mailadres',dname:'Hoe heet je?',dnameHelp:'Zo ziet je partner wie welke naam koos.',next:'Verder',
@@ -314,7 +323,7 @@ addTitle:'Thought of a name yourself?',addHint:"It goes into your favourites and
 addMean:'Meaning <span class="opt">(optional)</span>',addBtn:'Add',shTitle:'Swipe together',logout:'Log out',
 codeTitle:'Connect with a code',myCode:'Your code',copy:'Copy my code',orLink:'Or send this link:',pCode:"Your partner's code",pPh:'Paste the code here',
 cmp:'Compare',unlink:'Disconnect code',codeHelp:'Send your code via WhatsApp and paste the one you get back. After more swiping, swap codes again.',
-langTitle:'Language',listTitle:'Name list',strict:'Only names that sound exactly the same',againTitle:'Second look',resetNo:"Put all the no's back in the stack",
+langTitle:'Language',showZh:'Show Chinese name (characters and pinyin)',zhNote:'A phonetic suggestion in simplified Chinese, not an official Chinese name.',listTitle:'Name list',strict:'Only names that sound exactly the same',againTitle:'Second look',resetNo:"Put all the no's back in the stack",
 why:'<li>Every name has to sound the same in Dutch and in English, like Zoey.</li><li>Left out: names with a J or G (Julia is "Yoo-lia" in Dutch and "Joo-lia" in English) and names with the Dutch sounds ui, ij or oe.</li><li><b>Sounds the same</b>: no au, ou, ei or th, no V or W at the start, and the same stress.</li><li><b>Slight difference</b>: the card says what differs. For example a vowel (Iris: "Ee-ris" in Dutch, "Eye-ris" in English), the stress (Sophie), the u (Luna), a final e (Rose), a V or W (Vera) or th (Thea).</li><li>Lucy, Ruby and Sunny count as the same: Dutch speakers say them the English way.</li><li>Zoë and names that rhyme with it are left out. Names that end in the same sound as Zoey get a note, because "Zoey &amp; Evie" sounds like a nursery rhyme.</li><li>Meanings are the most common explanation. Where that is uncertain, none is given.</li><li>Your swipes are saved per name. If names are added later, all likes and matches stay.<span id="customn"></span></li>',
 authSub:'Swipe through 1000+ names together. Log in with your email address and password.',password:'Password',forgot:'Forgot your password? Ask for a new temporary one.',newPwTitle:'Choose your own password',newPwHelp:'At least 8 characters. The temporary password stops working after this.',save:'Save',cancel:'Cancel',changePw:'Change password',pwShort:'Use at least 8 characters.',pwSame:'Choose a different password from the previous one.',pwSaved:'Your new password has been saved.',badLogin:'Email address or password is incorrect.',loggingIn:'Logging in...',email:'Email address',sendCode:'Send code',
 otp:'Code from the email',login:'Log in',otherEmail:'Use a different email',dname:"What's your name?",dnameHelp:'So your partner can see who picked which name.',next:'Continue',
@@ -369,7 +378,7 @@ const saved=store.get();
 (Array.isArray(saved.c)?saved.c:[]).forEach(x=>x&&addCustom(x));
 let L=new Set(valid(saved.l)),SP=new Set(valid(saved.s)),N=new Set(valid(saved.n)),V=new Set(valid(saved.v));
 let codeP=saved.p?{l:valid(saved.p.l),s:valid(saved.p.s),v:valid(saved.p.v)}:null;
-let strict=!!saved.strict,hist=valid(saved.h);
+let showZh=saved.zh!==false,strict=!!saved.strict,hist=valid(saved.h);
 let queue=[],remote={},labels={},busy=false,view='swipe';
 const CFG=window.ZOEY_CONFIG||{};
 const cloud=!!(CFG.supabaseUrl&&CFG.supabaseKey);
@@ -390,7 +399,7 @@ const vetoLeft=()=>Math.max(0,vetoAllowed()-V.size);
 const nextVetoIn=()=>100-votes()%100;
 let toastT=null;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)}
 function rebuildQueue(){queue=queue.filter(n=>open(n)&&avail(n));const inQ=new Set(queue);const fresh=allNames().map(x=>x.n).filter(n=>open(n)&&avail(n)&&!inQ.has(n));const mine=fresh.filter(n=>CUSTOM.has(n));queue=mine.concat(queue,shuffle(fresh.filter(n=>!CUSTOM.has(n))))}
-function saveLocal(){store.set({l:[...L],s:[...SP],n:[...N],v:[...V],p:codeP,strict,h:hist,c:[...CUSTOM.values()],o:owner,e:lastEmail})}
+function saveLocal(){store.set({zh:showZh,l:[...L],s:[...SP],n:[...N],v:[...V],p:codeP,strict,h:hist,c:[...CUSTOM.values()],o:owner,e:lastEmail})}
 let lastEmail=typeof saved.e==='string'?saved.e:'';
 function persist(){saveLocal();pushSync()}
 
@@ -415,7 +424,7 @@ function cardHTML(x,i){
   const len=Math.max(x.n.length,3);
   const fs=`min(108px,14vh,calc((min(100vw,540px) - 110px) / ${len*0.5}))`;
   const h=hintFor(x);
-  return `<div class="card${i?' back':''}" style="--i:${i}" data-n="${esc(x.n)}"><span class="stamp yes">${T('yes')}</span><span class="stamp no">${T('no')}</span><span class="stamp sup">${T('sup')}</span><span class="stamp veto">${T('veto')}</span><div class="inner"><p class="pre">Zoey &amp;</p><h2 class="nm" style="font-size:${fs}">${esc(x.n)}</h2>${x.m?`<p class="mean">“${esc(trM(x.m))}”</p>`:'<span style="height:14px" aria-hidden="true"></span>'}<p class="orig">${CUSTOM.has(x.n)&&!BY.has(x.n)?'':esc(trO(x.o))+' · '}${x.n.replace(/[- ']/g,'').length} letters</p>${h?`<p class="hint${h.d?' diff':''}">${esc(h.t)}</p>`:''}${SPRIG}</div></div>`;
+  return `<div class="card${i?' back':''}" style="--i:${i}" data-n="${esc(x.n)}"><span class="stamp yes">${T('yes')}</span><span class="stamp no">${T('no')}</span><span class="stamp sup">${T('sup')}</span><span class="stamp veto">${T('veto')}</span><div class="inner"><p class="pre">Zoey &amp;</p><h2 class="nm" style="font-size:${fs}">${esc(x.n)}</h2>${(()=>{const z=showZh&&zhOf(x.n);return z?`<p class="zh" lang="zh-Hans">${esc(z.h)}${z.p?`<span lang="zh-Latn-pinyin">${esc(z.p)}</span>`:''}</p>`:''})()}${x.m?`<p class="mean">“${esc(trM(x.m))}”</p>`:'<span style="height:14px" aria-hidden="true"></span>'}<p class="orig">${CUSTOM.has(x.n)&&!BY.has(x.n)?'':esc(trO(x.o))+' · '}${x.n.replace(/[- ']/g,'').length} letters</p>${h?`<p class="hint${h.d?' diff':''}">${esc(h.t)}</p>`:''}${SPRIG}</div></div>`;
 }
 function renderDeck(){
   const deck=$('#deck');
@@ -453,7 +462,7 @@ async function renderMatches(){
       const ms=matchesWith(p);
       const head=ps.length>1?`<p class="who">${esc(T('withP')(p.label))}</p>`:'';
       if(!ms.length)return head+`<div class="panel"><p>${esc(T('noMatches')(p.label))}</p></div>`;
-      return head+ms.map(n=>{const x=info(n);const st=[SP.has(n)?`<span>${T('topYou')}</span>`:'',p.s.has(n)?`<span>${esc(T('topP')(p.label))}</span>`:''].join('');return `<div class="match"><span class="n">${esc(n)}</span><span class="stars">${st}</span><span class="m">Zoey &amp; ${esc(n)} · ${esc(trO(x.o))}${x.m?`, “${esc(trM(x.m))}”`:''}${x.c?' · '+T('slight'):''}</span></div>`}).join('');
+      return head+ms.map(n=>{const x=info(n);const st=[SP.has(n)?`<span>${T('topYou')}</span>`:'',p.s.has(n)?`<span>${esc(T('topP')(p.label))}</span>`:''].join('');return `<div class="match"><span class="n">${esc(n)}</span><span class="stars">${st}</span><span class="m">${(()=>{const z=showZh&&zhOf(n);return z?`<span class="zhs" lang="zh-Hans">${esc(z.h)}</span> ${esc(z.p)} · `:''})()}Zoey &amp; ${esc(n)} · ${esc(trO(x.o))}${x.m?`, “${esc(trM(x.m))}”`:''}${x.c?' · '+T('slight'):''}</span></div>`}).join('');
     }).join('');
   }
   $('#favc').textContent=`(${L.size})`;
@@ -487,7 +496,7 @@ function renderShare(){
   $('#linkp').hidden=!canLink;
   if(canLink){const u=location.origin+location.pathname+'#z='+raw;const a=$('#mylink');a.href=u;a.textContent=u.length>70?u.slice(0,67)+'…':u}
   $('#unlink').hidden=!codeP;
-  $('#strict').checked=strict;
+  $('#strict').checked=strict;$('#showzh').checked=showZh;
   const all=allNames(),nStrict=all.filter(x=>!x.c).length;
   $('#strictn').textContent=T('strictN')(nStrict,all.length);
   $('#notxt').textContent=T('noTxt')(N.size);
@@ -545,6 +554,7 @@ function resetNo(){if(!N.size)return;N.clear();hist=hist.filter(n=>L.has(n)||V.h
 $('#bNo').onclick=()=>decide('no');$('#bVeto').onclick=()=>decide('veto');$('#bYes').onclick=()=>decide('yes');$('#bSup').onclick=()=>decide('super');$('#bUndo').onclick=undo;
 $('#resetNo').onclick=resetNo;
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+$('#showzh').onchange=e=>{showZh=e.target.checked;saveLocal();renderAll()};
 $('#strict').onchange=e=>{strict=e.target.checked;rebuildQueue();saveLocal();renderAll()};
 document.addEventListener('keydown',e=>{if(view!=='swipe'||e.target.matches('textarea,input'))return;if(e.key==='ArrowRight')decide('yes');if(e.key==='ArrowLeft')decide('no');if(e.key==='ArrowUp')decide('super');if(e.key==='ArrowDown')decide('veto');if(e.key==='Backspace')undo()});
 $('#copy').onclick=async()=>{const ta=$('#mycode');if(!L.size)return;try{await navigator.clipboard.writeText(ta.value);$('#cmsg').textContent=T('copied')}catch(e){ta.focus();ta.select();$('#cmsg').textContent=T('copyManual')}};
