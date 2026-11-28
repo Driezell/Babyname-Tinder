@@ -120,6 +120,10 @@ details li{margin-bottom:6px}
 #otp{font:600 26px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;text-align:center}
 .acct{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .acct p{margin:0}
+.lang{display:inline-flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden;flex:none}
+.lang button{border:0;background:none;padding:8px 14px;min-height:44px;font-weight:600;font-size:14px;color:var(--soft)}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.lang.top{display:flex;width:max-content;margin:-4vh 0 18px auto}
 @media (max-height:620px){.sprig{display:none}.mean{margin-top:10px;font-size:21px}.pre{font-size:22px}.inner{padding:14px 12px}.rb.big{width:58px;height:58px}.rb.mid{width:50px;height:50px}.rb.sm{width:44px;height:44px}.acts{padding-bottom:8px}.tip{margin-bottom:6px}}
 @media (prefers-reduced-motion:reduce){.card,.rb{transition:none!important}}
 </style>
@@ -127,108 +131,104 @@ details li{margin-bottom:6px}
 <body>
 <div class="app">
   <header>
-    <h1>Zusje voor <i>Zoey</i></h1>
+    <h1 data-th="h1">Zusje voor <i>Zoey</i></h1>
     <div class="prog"><span class="live" id="live" hidden>live</span><span id="prog"></span></div>
   </header>
   <main>
-    <section class="view" id="v-swipe" role="tabpanel" aria-label="Swipen">
+    <section class="view" id="v-swipe" role="tabpanel" data-ta="tabSwipe">
       <div id="deck"></div>
-      <p class="tip" id="tip"><b>&larr;</b> nee &nbsp;&middot;&nbsp; <b>&uarr;</b> topfavoriet &nbsp;&middot;&nbsp; ja <b>&rarr;</b></p>
+      <p class="tip" id="tip" data-th="tip"></p>
       <div class="acts">
-        <button class="rb big no" id="bNo" aria-label="Nee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-        <button class="rb sm un" id="bUndo" aria-label="Ongedaan maken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h5"/><path d="M4.8 9A8 8 0 1 1 4 13"/></svg></button>
-        <button class="rb mid sup" id="bSup" aria-label="Topfavoriet"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.8 5.9 6.2.7-4.6 4.3 1.3 6.2L12 17l-5.7 3.1 1.3-6.2L3 9.6l6.2-.7z"/></svg></button>
-        <button class="rb big yes" id="bYes" aria-label="Ja"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button>
+        <button class="rb big no" id="bNo" data-ta="aNo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button class="rb sm un" id="bUndo" data-ta="aUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h5"/><path d="M4.8 9A8 8 0 1 1 4 13"/></svg></button>
+        <button class="rb mid sup" id="bSup" data-ta="aSup"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.8 5.9 6.2.7-4.6 4.3 1.3 6.2L12 17l-5.7 3.1 1.3-6.2L3 9.6l6.2-.7z"/></svg></button>
+        <button class="rb big yes" id="bYes" data-ta="aYes"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button>
       </div>
     </section>
-    <section class="view scroll" id="v-matches" role="tabpanel" aria-label="Matches" hidden>
-      <h2 class="vt">Jullie matches</h2>
+    <section class="view scroll" id="v-matches" role="tabpanel" data-ta="tabMatches" hidden>
+      <h2 class="vt" data-t="mTitle"></h2>
       <p class="sub" id="msub"></p>
       <div id="mlist"></div>
-      <h3>Jouw favorieten <span id="favc"></span></h3>
-      <p class="sub">Tik op een naam om hem terug in de stapel te leggen.</p>
+      <h3><span data-t="favTitle"></span> <span id="favc"></span></h3>
+      <p class="sub" data-t="favHint"></p>
       <div class="chips" id="favs"></div>
       <form class="panel addn" id="addf" autocomplete="off">
-        <h3>Zelf een naam bedacht?</h3>
-        <p>Hij komt bij jouw favorieten en bovenaan de stapel van je partner.</p>
-        <label for="addn">Naam</label>
-        <input id="addn" type="text" maxlength="30" placeholder="Bijvoorbeeld Lieve" enterkeyhint="done">
-        <label for="addm">Betekenis <span class="opt">(mag leeg)</span></label>
+        <h3 data-t="addTitle"></h3>
+        <p data-t="addHint"></p>
+        <label for="addn" data-t="addName"></label>
+        <input id="addn" type="text" maxlength="30" data-tp="addPh" enterkeyhint="done">
+        <label for="addm" data-th="addMean"></label>
         <input id="addm" type="text" maxlength="60">
-        <div class="row"><button class="btn" type="submit">Toevoegen</button></div>
+        <div class="row"><button class="btn" type="submit" data-t="addBtn"></button></div>
         <p class="msg" id="addmsg" role="status"></p>
       </form>
     </section>
-    <section class="view scroll" id="v-share" role="tabpanel" aria-label="Delen" hidden>
-      <h2 class="vt">Samen swipen</h2>
+    <section class="view scroll" id="v-share" role="tabpanel" data-ta="tabShare" hidden>
+      <h2 class="vt" data-t="shTitle"></h2>
       <p class="status" id="status"></p>
-      <div class="panel acct" id="acct" hidden><p id="acctxt"></p><button class="btn ghost" id="logout" style="margin-top:0">Uitloggen</button></div>
+      <div class="panel acct" id="acct" hidden><p id="acctxt"></p><button class="btn ghost" id="logout" style="margin-top:0" data-t="logout"></button></div>
       <div class="panel" id="codepanel">
-        <h3 id="codeh">Koppelen met een code</h3>
-        <label for="mycode" style="margin-top:4px">Jouw code</label>
+        <h3 id="codeh" data-t="codeTitle"></h3>
+        <label for="mycode" style="margin-top:4px" data-t="myCode"></label>
         <textarea id="mycode" rows="3" readonly></textarea>
-        <div class="row"><button class="btn" id="copy">Kopieer mijn code</button></div>
-        <p class="msg" id="linkp" hidden>Of stuur deze link: <a class="link" id="mylink" href="#"></a></p>
-        <label for="pcode">Code van je partner</label>
-        <textarea id="pcode" rows="3" placeholder="Plak hier de code"></textarea>
-        <div class="row"><button class="btn" id="cmp">Vergelijk</button><button class="btn ghost" id="unlink" hidden>Ontkoppel code</button></div>
+        <div class="row"><button class="btn" id="copy" data-t="copy"></button></div>
+        <p class="msg" id="linkp" hidden><span data-t="orLink"></span> <a class="link" id="mylink" href="#"></a></p>
+        <label for="pcode" data-t="pCode"></label>
+        <textarea id="pcode" rows="3" data-tp="pPh"></textarea>
+        <div class="row"><button class="btn" id="cmp" data-t="cmp"></button><button class="btn ghost" id="unlink" hidden data-t="unlink"></button></div>
         <p class="msg" id="cmsg" role="status"></p>
-        <p class="msg">Stuur je code via WhatsApp en plak de code die je terugkrijgt. Na meer swipen: opnieuw uitwisselen.</p>
+        <p class="msg" data-t="codeHelp"></p>
+      </div>
+      <div class="panel acct">
+        <h3 style="margin:0" data-t="langTitle"></h3>
+        <div class="lang" role="group" aria-label="Taal / Language"><button type="button" data-lang="nl">Nederlands</button><button type="button" data-lang="en">English</button></div>
       </div>
       <div class="panel">
-        <h3>Namenlijst</h3>
-        <label class="switch"><input type="checkbox" id="strict"><span>Alleen namen die precies gelijk klinken <span id="strictn" class="msg"></span></span></label>
+        <h3 data-t="listTitle"></h3>
+        <label class="switch"><input type="checkbox" id="strict"><span><span data-t="strict"></span> <span id="strictn" class="msg"></span></span></label>
       </div>
       <div class="panel">
-        <h3>Nog eens kijken</h3>
+        <h3 data-t="againTitle"></h3>
         <p id="notxt"></p>
-        <button class="btn ghost" id="resetNo">Leg alle nee's terug in de stapel</button>
+        <button class="btn ghost" id="resetNo" data-t="resetNo"></button>
       </div>
       <details>
-        <summary id="whyh">Hoe zijn deze namen gekozen?</summary>
-        <ul>
-          <li>Alle namen moeten in het Nederlands en het Engels hetzelfde klinken, zoals Zoey.</li>
-          <li>Afgevallen: namen met een J of G (Julia: "Juu-lia" tegenover "Djoe-lia") en namen met ui, ij of oe.</li>
-          <li><b>Klinkt gelijk</b>: geen au, ou, ei of th, geen V of W aan het begin, en dezelfde klemtoon.</li>
-          <li><b>Klein verschil</b>: de kaart zegt wat er verschilt. Bijvoorbeeld een klinker (Iris: "Ie-ris" tegenover "Ai-ris"), de klemtoon (Sophie), de u (Luna), een eind-e (Rose), een V of W (Vera) of th (Thea).</li>
-          <li>Lucy, Ruby en Sunny tellen als gelijk: Nederlanders zeggen die op z'n Engels.</li>
-          <li>Zoë en namen die erop rijmen zijn weggelaten. Namen met dezelfde eindklank als Zoey krijgen een seintje, want "Zoey &amp; Evie" klinkt als een rijmpje.</li>
-          <li>Betekenissen zijn de meest gangbare uitleg. Waar die onzeker is, staat er geen.</li>
-          <li>Jullie swipes worden per naam bewaard. Komen er later namen bij, dan blijven alle likes en matches staan.<span id="customn"></span></li>
-        </ul>
+        <summary id="whyh"></summary>
+        <ul data-th="why"></ul>
       </details>
     </section>
   </main>
-  <nav role="tablist" aria-label="Onderdelen">
-    <button class="tab" role="tab" data-v="swipe" aria-controls="v-swipe" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="12" height="16" rx="2.5"/><path d="M19 7v12a2 2 0 0 1-2 2H8"/></svg>Swipen</button>
-    <button class="tab" role="tab" data-v="matches" aria-controls="v-matches" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>Matches<span class="badge" id="mbadge" hidden></span></button>
-    <button class="tab" role="tab" data-v="share" aria-controls="v-share" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M11 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></svg>Delen</button>
+  <nav role="tablist" data-ta="navLabel">
+    <button class="tab" role="tab" data-v="swipe" aria-controls="v-swipe" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="12" height="16" rx="2.5"/><path d="M19 7v12a2 2 0 0 1-2 2H8"/></svg><span data-t="tabSwipe"></span></button>
+    <button class="tab" role="tab" data-v="matches" aria-controls="v-matches" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg><span data-t="tabMatches"></span><span class="badge" id="mbadge" hidden></span></button>
+    <button class="tab" role="tab" data-v="share" aria-controls="v-share" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M11 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></svg><span data-t="tabShare"></span></button>
   </nav>
 </div>
 <div id="over" hidden role="dialog" aria-modal="true" aria-label="Match"></div>
 <p class="sr" id="sr" aria-live="polite"></p>
 <div class="auth" id="auth" hidden>
   <div class="authbox">
-    <h1>Zusje voor <i>Zoey</i></h1>
-    <p class="sub" id="authsub">Swipe samen door ruim 1000 namen. Log in met je e-mailadres; je krijgt een code per e-mail.</p>
+    <div class="lang top" role="group" aria-label="Taal / Language"><button type="button" data-lang="nl">NL</button><button type="button" data-lang="en">EN</button></div>
+    <h1 data-th="h1"></h1>
+    <p class="sub" id="authsub" data-t="authSub"></p>
     <div class="card2">
       <form id="f1" autocomplete="on">
-        <label for="email" style="margin-top:0">E-mailadres</label>
+        <label for="email" style="margin-top:0" data-t="email"></label>
         <input id="email" type="email" inputmode="email" autocomplete="email" required>
-        <button class="btn" type="submit">Stuur code</button>
+        <button class="btn" type="submit" data-t="sendCode"></button>
       </form>
       <form id="f2" hidden>
-        <label for="otp" style="margin-top:0">Code uit de e-mail</label>
+        <label for="otp" style="margin-top:0" data-t="otp"></label>
         <input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>
         <p class="msg" id="otpto"></p>
-        <button class="btn" type="submit">Inloggen</button>
-        <button class="btn ghost" type="button" id="back">Ander e-mailadres</button>
+        <button class="btn" type="submit" data-t="login"></button>
+        <button class="btn ghost" type="button" id="back" data-t="otherEmail"></button>
       </form>
       <form id="f3" hidden>
-        <label for="dname" style="margin-top:0">Hoe heet je?</label>
+        <label for="dname" style="margin-top:0" data-t="dname"></label>
         <input id="dname" type="text" maxlength="30" autocomplete="given-name" required>
-        <p class="msg">Zo ziet je partner wie welke naam koos.</p>
-        <button class="btn" type="submit">Verder</button>
+        <p class="msg" data-t="dnameHelp"></p>
+        <button class="btn" type="submit" data-t="next"></button>
       </form>
       <p class="msg" id="authmsg" role="status"></p>
     </div>
@@ -237,6 +237,7 @@ details li{margin-bottom:6px}
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script src="names.js"></script>
+<script src="names-en.js"></script>
 <script>
 {
 const NAMES=(window.NAMES_RAW||'').trim().split('\n').map(r=>{const[n,o,m,c]=r.split('|').map(s=>(s||'').trim());return{n,o,m,c}}).filter(x=>x.n);
@@ -250,8 +251,100 @@ const info=n=>BY.get(n)||CUSTOM.get(n)||{n,o:'Eerder bewaard',m:'',c:''};
 const allNames=()=>NAMES.concat([...CUSTOM.values()].filter(x=>!BY.has(x.n)));
 function tidy(s){s=String(s||'').trim().replace(/\s+/g,' ');return s?s.charAt(0).toLocaleUpperCase('nl')+s.slice(1):s}
 function addCustom(x){const n=tidy(x.n);if(!okName(n)||BY.has(n)||CUSTOM.has(n))return null;const e={n,o:String(x.o||'Eigen toevoeging').slice(0,40),m:String(x.m||'').slice(0,60),c:''};CUSTOM.set(n,e);return e}
-const DIFF={k:'de klinker',t:'de klemtoon',u:'de u',e:'de eind-e',v:'de V of W',th:'de th'};
 const $=s=>document.querySelector(s);
+const E=window.NAMES_EN||{origins:{},meanings:{}};
+const I18N={
+nl:{title:'Zusje voor Zoey',h1:'Zusje voor <i>Zoey</i>',tip:'<b>&larr;</b> nee &nbsp;&middot;&nbsp; <b>&uarr;</b> topfavoriet &nbsp;&middot;&nbsp; ja <b>&rarr;</b>',
+aNo:'Nee',aUndo:'Ongedaan maken',aSup:'Topfavoriet',aYes:'Ja',tabSwipe:'Swipen',tabMatches:'Matches',tabShare:'Delen',navLabel:'Onderdelen',
+mTitle:'Jullie matches',favTitle:'Jouw favorieten',favHint:'Tik op een naam om hem terug in de stapel te leggen.',
+addTitle:'Zelf een naam bedacht?',addHint:'Hij komt bij jouw favorieten en bovenaan de stapel van je partner.',addName:'Naam',addPh:'Bijvoorbeeld Lieve',
+addMean:'Betekenis <span class="opt">(mag leeg)</span>',addBtn:'Toevoegen',shTitle:'Samen swipen',logout:'Uitloggen',
+codeTitle:'Koppelen met een code',myCode:'Jouw code',copy:'Kopieer mijn code',orLink:'Of stuur deze link:',pCode:'Code van je partner',pPh:'Plak hier de code',
+cmp:'Vergelijk',unlink:'Ontkoppel code',codeHelp:'Stuur je code via WhatsApp en plak de code die je terugkrijgt. Na meer swipen: opnieuw uitwisselen.',
+langTitle:'Taal',listTitle:'Namenlijst',strict:'Alleen namen die precies gelijk klinken',againTitle:'Nog eens kijken',resetNo:"Leg alle nee's terug in de stapel",
+why:'<li>Alle namen moeten in het Nederlands en het Engels hetzelfde klinken, zoals Zoey.</li><li>Afgevallen: namen met een J of G (Julia: "Juu-lia" tegenover "Djoe-lia") en namen met ui, ij of oe.</li><li><b>Klinkt gelijk</b>: geen au, ou, ei of th, geen V of W aan het begin, en dezelfde klemtoon.</li><li><b>Klein verschil</b>: de kaart zegt wat er verschilt. Bijvoorbeeld een klinker (Iris: "Ie-ris" tegenover "Ai-ris"), de klemtoon (Sophie), de u (Luna), een eind-e (Rose), een V of W (Vera) of th (Thea).</li><li>Lucy, Ruby en Sunny tellen als gelijk: Nederlanders zeggen die op z\'n Engels.</li><li>Zoë en namen die erop rijmen zijn weggelaten. Namen met dezelfde eindklank als Zoey krijgen een seintje, want "Zoey &amp; Evie" klinkt als een rijmpje.</li><li>Betekenissen zijn de meest gangbare uitleg. Waar die onzeker is, staat er geen.</li><li>Jullie swipes worden per naam bewaard. Komen er later namen bij, dan blijven alle likes en matches staan.<span id="customn"></span></li>',
+authSub:'Swipe samen door ruim 1000 namen. Log in met je e-mailadres; je krijgt een code per e-mail.',email:'E-mailadres',sendCode:'Stuur code',
+otp:'Code uit de e-mail',login:'Inloggen',otherEmail:'Ander e-mailadres',dname:'Hoe heet je?',dnameHelp:'Zo ziet je partner wie welke naam koos.',next:'Verder',
+allDone:'Alles gezien',allDoneTxt:"Bekijk jullie matches, of leg je nee's terug in de stapel voor een tweede ronde.",toMatches:'Naar matches',noBack:"Nee's terugleggen",
+sr:(n,m)=>`Zoey en ${n}.${m?' Betekenis: '+m+'.':''}`,diffPre:'Klein verschil in ',
+diff:{k:'de klinker',t:'de klemtoon',u:'de u',e:'de eind-e',v:'de V of W',th:'de th'},alsoZ:'Begint ook met een Z',sameEnd:'Zelfde eindklank als Zoey',
+yes:'JA',no:'NEE',sup:'TOP',noPartner:'Nog niemand gekoppeld.',
+noPartnerCode:'Laat je partner ook swipen en koppel jullie onder <b>Delen</b>. Daarna verschijnen hier de namen die jullie allebei leuk vinden.',
+noPartnerCloud:'Zodra je partner inlogt en swipet, verschijnen hier de namen die jullie allebei leuk vinden.',toShare:'Naar Delen',
+topFirst:'Topfavorieten van jullie allebei staan bovenaan.',withP:l=>`Met ${l}`,noMatches:l=>`Nog geen matches met ${l}. Blijf swipen.`,
+topYou:'top voor jou',topP:l=>`top voor ${l}`,slight:'klein verschil',noFavs:'Nog geen favorieten.',partner:'Partner',partnerCode:'Partner (via code)',
+and:' en ',cloudLinked:n=>`Gekoppeld met ${n}. Jullie swipes worden automatisch vergeleken.`,
+cloudWaiting:'Je partner heeft nog niet ingelogd of geswipet. Zodra dat gebeurt, verschijnen jullie matches vanzelf.',
+loggedAs:n=>`Ingelogd als ${n}`,you:'jij',localStatus:'Je swipes blijven op deze telefoon bewaard. Koppel met je partner via een code.',
+swipeFirst:'Swipe eerst een paar namen naar rechts.',strictN:(a,b)=>`(${a} van de ${b})`,
+noTxt:n=>n?`Je hebt ${n} ${n===1?'naam':'namen'} afgewezen. Smaak verandert soms na een paar weken.`:'Je hebt nog geen namen afgewezen.',
+whyH:n=>`Hoe zijn deze ${n} namen gekozen?`,customN:n=>n?` Jullie hebben zelf ${n} ${n===1?'naam':'namen'} toegevoegd.`:'',
+itsMatch:'Het is een match',both:l=>`Jij en ${l} vinden deze naam allebei mooi.`,keep:'Verder swipen',
+copied:'Gekopieerd. Plak hem in WhatsApp.',copyManual:'Kopieer de geselecteerde tekst handmatig.',badCode:'Deze code herken ik niet. Plak de hele code, inclusief Z1.',
+linked:n=>`Gekoppeld: ${n} ${n===1?'match':'matches'}.`,unlinked:'Code ontkoppeld.',
+addBad:'Gebruik alleen letters, een spatie, koppelteken of apostrof (max. 30 tekens).',addInFav:k=>`${k} staat al bij je favorieten.`,
+addExisted:k=>`${k} stond al in de lijst. Ik heb hem bij je favorieten gezet.`,added:n=>`${n} is toegevoegd aan je favorieten.`,
+offline:'Even geen verbinding. Je swipes staan veilig op deze telefoon en worden verstuurd zodra het weer lukt.',
+dbDown:'De database is niet bereikbaar. Is het Supabase-project gepauzeerd? Je kunt gewoon swipen; alles wordt later verstuurd.',
+authRate:'Te veel pogingen achter elkaar. Wacht een minuut en probeer het opnieuw.',authNoAccess:'Dit e-mailadres heeft geen toegang. Gebruik het adres dat in Supabase is toegevoegd.',
+authBadCode:'Deze code klopt niet of is verlopen. Vraag een nieuwe code aan.',authNet:'Geen verbinding met de server. Controleer je internet, of het Supabase-project staat op pauze.',
+authOther:m=>'Dat lukte niet: '+m,unknown:'onbekende fout',sending:'Code wordt verstuurd...',sentTo:e=>`Verstuurd naar ${e}. Kijk ook in je spam.`,
+fullCode:'Typ de hele code.',checking:'Even controleren...',libFail:'De inlogdienst kon niet laden. Controleer je internet en herlaad de pagina.',
+noList:'Namenlijst niet geladen',reload:'Herlaad de pagina.'},
+en:{title:'A Sister for Zoey',h1:'A sister for <i>Zoey</i>',tip:'<b>&larr;</b> no &nbsp;&middot;&nbsp; <b>&uarr;</b> top pick &nbsp;&middot;&nbsp; yes <b>&rarr;</b>',
+aNo:'No',aUndo:'Undo',aSup:'Top pick',aYes:'Yes',tabSwipe:'Swipe',tabMatches:'Matches',tabShare:'Share',navLabel:'Sections',
+mTitle:'Your matches',favTitle:'Your favourites',favHint:'Tap a name to put it back in the stack.',
+addTitle:'Thought of a name yourself?',addHint:"It goes into your favourites and to the top of your partner's stack.",addName:'Name',addPh:'For example Lieve',
+addMean:'Meaning <span class="opt">(optional)</span>',addBtn:'Add',shTitle:'Swipe together',logout:'Log out',
+codeTitle:'Connect with a code',myCode:'Your code',copy:'Copy my code',orLink:'Or send this link:',pCode:"Your partner's code",pPh:'Paste the code here',
+cmp:'Compare',unlink:'Disconnect code',codeHelp:'Send your code via WhatsApp and paste the one you get back. After more swiping, swap codes again.',
+langTitle:'Language',listTitle:'Name list',strict:'Only names that sound exactly the same',againTitle:'Second look',resetNo:"Put all the no's back in the stack",
+why:'<li>Every name has to sound the same in Dutch and in English, like Zoey.</li><li>Left out: names with a J or G (Julia is "Yoo-lia" in Dutch and "Joo-lia" in English) and names with the Dutch sounds ui, ij or oe.</li><li><b>Sounds the same</b>: no au, ou, ei or th, no V or W at the start, and the same stress.</li><li><b>Slight difference</b>: the card says what differs. For example a vowel (Iris: "Ee-ris" in Dutch, "Eye-ris" in English), the stress (Sophie), the u (Luna), a final e (Rose), a V or W (Vera) or th (Thea).</li><li>Lucy, Ruby and Sunny count as the same: Dutch speakers say them the English way.</li><li>Zoë and names that rhyme with it are left out. Names that end in the same sound as Zoey get a note, because "Zoey &amp; Evie" sounds like a nursery rhyme.</li><li>Meanings are the most common explanation. Where that is uncertain, none is given.</li><li>Your swipes are saved per name. If names are added later, all likes and matches stay.<span id="customn"></span></li>',
+authSub:'Swipe through 1000+ names together. Log in with your email address and we will email you a code.',email:'Email address',sendCode:'Send code',
+otp:'Code from the email',login:'Log in',otherEmail:'Use a different email',dname:"What's your name?",dnameHelp:'So your partner can see who picked which name.',next:'Continue',
+allDone:'All done',allDoneTxt:"Check your matches, or put your no's back in the stack for a second round.",toMatches:'See matches',noBack:"Put no's back",
+sr:(n,m)=>`Zoey and ${n}.${m?' Meaning: '+m+'.':''}`,diffPre:'Slight difference: ',
+diff:{k:'the vowel',t:'the stress',u:'the u',e:'the final e',v:'the V or W',th:'the th'},alsoZ:'Also starts with a Z',sameEnd:'Ends in the same sound as Zoey',
+yes:'YES',no:'NOPE',sup:'TOP',noPartner:'No partner connected yet.',
+noPartnerCode:'Ask your partner to swipe too and connect under <b>Share</b>. The names you both like will show up here.',
+noPartnerCloud:'As soon as your partner logs in and swipes, the names you both like show up here.',toShare:'Go to Share',
+topFirst:'Top picks from both of you are listed first.',withP:l=>`With ${l}`,noMatches:l=>`No matches with ${l} yet. Keep swiping.`,
+topYou:'your top pick',topP:l=>`${l}'s top pick`,slight:'slight difference',noFavs:'No favourites yet.',partner:'Partner',partnerCode:'Partner (via code)',
+and:' and ',cloudLinked:n=>`Connected with ${n}. Your swipes are compared automatically.`,
+cloudWaiting:"Your partner hasn't logged in or swiped yet. Your matches will appear as soon as they do.",
+loggedAs:n=>`Logged in as ${n}`,you:'you',localStatus:'Your swipes are saved on this phone. Connect with your partner using a code.',
+swipeFirst:'Swipe a few names right first.',strictN:(a,b)=>`(${a} of ${b})`,
+noTxt:n=>n?`You turned down ${n} ${n===1?'name':'names'}. Tastes sometimes change after a few weeks.`:"You haven't turned down any names yet.",
+whyH:n=>`How were these ${n} names chosen?`,customN:n=>n?` You have added ${n} ${n===1?'name':'names'} yourselves.`:'',
+itsMatch:"It's a match",both:l=>`You and ${l} both love this name.`,keep:'Keep swiping',
+copied:'Copied. Paste it into WhatsApp.',copyManual:'Copy the selected text manually.',badCode:"That code isn't recognised. Paste the whole code, including Z1.",
+linked:n=>`Connected: ${n} ${n===1?'match':'matches'}.`,unlinked:'Code disconnected.',
+addBad:'Use only letters, a space, a hyphen or an apostrophe (max. 30 characters).',addInFav:k=>`${k} is already in your favourites.`,
+addExisted:k=>`${k} was already on the list. It's now in your favourites.`,added:n=>`${n} has been added to your favourites.`,
+offline:'No connection right now. Your swipes are safe on this phone and will be sent as soon as possible.',
+dbDown:"The database can't be reached. Is the Supabase project paused? You can keep swiping; everything is sent later.",
+authRate:'Too many attempts in a row. Wait a minute and try again.',authNoAccess:"This email address doesn't have access. Use the address that was added in Supabase.",
+authBadCode:'This code is wrong or has expired. Request a new code.',authNet:"Can't reach the server. Check your internet connection, or the Supabase project may be paused.",
+authOther:m=>'That did not work: '+m,unknown:'unknown error',sending:'Sending code...',sentTo:e=>`Sent to ${e}. Check your spam folder too.`,
+fullCode:'Enter the whole code.',checking:'Checking...',libFail:"The login service couldn't load. Check your internet connection and reload the page.",
+noList:'Name list not loaded',reload:'Reload the page.'}
+};
+const LANG_KEY='zusje-voor-zoey-lang';
+let lang=(()=>{try{const v=localStorage.getItem(LANG_KEY);if(v==='nl'||v==='en')return v}catch(e){}return /^nl\b/i.test(navigator.language||'')?'nl':'en'})();
+const T=k=>I18N[lang][k];
+const trO=o=>lang==='en'?(E.origins[o]||o):o;
+const trM=m=>lang==='en'&&m?(E.meanings[m]||m):m;
+function applyStatic(){
+  document.documentElement.lang=lang;document.title=T('title');
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=T(el.dataset.t));
+  document.querySelectorAll('[data-th]').forEach(el=>el.innerHTML=T(el.dataset.th));
+  document.querySelectorAll('[data-tp]').forEach(el=>el.placeholder=T(el.dataset.tp));
+  document.querySelectorAll('[data-ta]').forEach(el=>el.setAttribute('aria-label',T(el.dataset.ta)));
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+}
+function setLang(l){if(l===lang)return;lang=l;try{localStorage.setItem(LANG_KEY,l)}catch(e){}applyStatic();renderAll();
+  ['#authmsg','#addmsg','#cmsg'].forEach(s=>$(s).textContent='');if(!$('#f2').hidden&&lastEmail)$('#otpto').textContent=T('sentTo')(lastEmail)}
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='zusje-voor-zoey-v1';
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
@@ -277,8 +370,8 @@ let lastEmail=typeof saved.e==='string'?saved.e:'';
 function persist(){saveLocal();pushSync()}
 
 function partners(){
-  const out=Object.entries(remote).map(([id,v])=>({id,label:labels[id]||'Partner',l:new Set(v.l),s:new Set(v.s)}));
-  if(codeP)out.push({id:'code',label:'Partner (via code)',l:new Set(codeP.l),s:new Set(codeP.s)});
+  const out=Object.entries(remote).map(([id,v])=>({id,label:labels[id]||T('partner'),l:new Set(v.l),s:new Set(v.s)}));
+  if(codeP)out.push({id:'code',label:T('partnerCode'),l:new Set(codeP.l),s:new Set(codeP.s)});
   return out;
 }
 function matchesWith(p){
@@ -286,26 +379,26 @@ function matchesWith(p){
   return [...L].filter(n=>p.l.has(n)).sort((a,b)=>score(b)-score(a)||a.localeCompare(b));
 }
 function hintFor(x){
-  if(x.c)return{t:'Klein verschil in '+DIFF[x.c],d:1};
-  if(CUSTOM.has(x.n)&&!BY.has(x.n))return{t:x.o};
-  if(/^z/i.test(x.n))return{t:'Begint ook met een Z'};
-  if(/(y|ie|ey|i)$/i.test(x.n))return{t:'Zelfde eindklank als Zoey'};
+  if(x.c)return{t:T('diffPre')+T('diff')[x.c],d:1};
+  if(CUSTOM.has(x.n)&&!BY.has(x.n))return{t:trO(x.o)};
+  if(/^z/i.test(x.n))return{t:T('alsoZ')};
+  if(/(y|ie|ey|i)$/i.test(x.n))return{t:T('sameEnd')};
   return null;
 }
 function cardHTML(x,i){
   const len=Math.max(x.n.length,3);
   const fs=`min(108px,14vh,calc((min(100vw,540px) - 110px) / ${len*0.5}))`;
   const h=hintFor(x);
-  return `<div class="card${i?' back':''}" style="--i:${i}" data-n="${esc(x.n)}"><span class="stamp yes">JA</span><span class="stamp no">NEE</span><span class="stamp sup">TOP</span><div class="inner"><p class="pre">Zoey &amp;</p><h2 class="nm" style="font-size:${fs}">${esc(x.n)}</h2>${x.m?`<p class="mean">“${esc(x.m)}”</p>`:'<span style="height:14px" aria-hidden="true"></span>'}<p class="orig">${CUSTOM.has(x.n)&&!BY.has(x.n)?'':esc(x.o)+' · '}${x.n.replace(/[- ']/g,'').length} letters</p>${h?`<p class="hint${h.d?' diff':''}">${esc(h.t)}</p>`:''}${SPRIG}</div></div>`;
+  return `<div class="card${i?' back':''}" style="--i:${i}" data-n="${esc(x.n)}"><span class="stamp yes">${T('yes')}</span><span class="stamp no">${T('no')}</span><span class="stamp sup">${T('sup')}</span><div class="inner"><p class="pre">Zoey &amp;</p><h2 class="nm" style="font-size:${fs}">${esc(x.n)}</h2>${x.m?`<p class="mean">“${esc(trM(x.m))}”</p>`:'<span style="height:14px" aria-hidden="true"></span>'}<p class="orig">${CUSTOM.has(x.n)&&!BY.has(x.n)?'':esc(trO(x.o))+' · '}${x.n.replace(/[- ']/g,'').length} letters</p>${h?`<p class="hint${h.d?' diff':''}">${esc(h.t)}</p>`:''}${SPRIG}</div></div>`;
 }
 function renderDeck(){
   const deck=$('#deck');
   if(!queue.length){
-    deck.innerHTML=`<div class="empty"><h2>Alles gezien</h2><p>Bekijk jullie matches, of leg je nee's terug in de stapel voor een tweede ronde.</p><div class="row" style="justify-content:center"><button class="btn" data-go="matches">Naar matches</button><button class="btn ghost" data-act="resetNo">Nee's terugleggen</button></div></div>`;
+    deck.innerHTML=`<div class="empty"><h2>${T('allDone')}</h2><p>${T('allDoneTxt')}</p><div class="row" style="justify-content:center"><button class="btn" data-go="matches">${T('toMatches')}</button><button class="btn ghost" data-act="resetNo">${T('noBack')}</button></div></div>`;
   }else{
     deck.innerHTML=queue.slice(0,3).map((n,i)=>cardHTML(info(n),i)).reverse().join('');
     bindTop();
-    const x=info(queue[0]);$('#sr').textContent=`Zoey en ${x.n}. ${x.m?'Betekenis: '+x.m+'.':''}`;
+    const x=info(queue[0]);$('#sr').textContent=T('sr')(x.n,trM(x.m));
   }
   ['#bNo','#bYes','#bSup'].forEach(s=>$(s).disabled=!queue.length);
   $('#bUndo').disabled=!hist.length;
@@ -325,19 +418,19 @@ async function renderMatches(){
   const ps=partners();
   const ml=$('#mlist');
   if(!ps.length){
-    $('#msub').textContent='Nog niemand gekoppeld.';
-    ml.innerHTML=`<div class="panel"><p>Laat je partner ook swipen en koppel jullie onder <b>Delen</b>. Daarna verschijnen hier de namen die jullie allebei leuk vinden.</p><button class="btn" data-go="share">Naar Delen</button></div>`;
+    $('#msub').textContent=T('noPartner');
+    ml.innerHTML=cloud?`<div class="panel"><p>${T('noPartnerCloud')}</p></div>`:`<div class="panel"><p>${T('noPartnerCode')}</p><button class="btn" data-go="share">${T('toShare')}</button></div>`;
   }else{
-    $('#msub').textContent='Topfavorieten van jullie allebei staan bovenaan.';
+    $('#msub').textContent=T('topFirst');
     ml.innerHTML=ps.map(p=>{
       const ms=matchesWith(p);
-      const head=ps.length>1?`<p class="who">Met ${esc(p.label)}</p>`:'';
-      if(!ms.length)return head+`<div class="panel"><p>Nog geen matches met ${esc(p.label)}. Blijf swipen.</p></div>`;
-      return head+ms.map(n=>{const x=info(n);const st=[SP.has(n)?'<span>top voor jou</span>':'',p.s.has(n)?`<span>top voor ${esc(p.label)}</span>`:''].join('');return `<div class="match"><span class="n">${esc(n)}</span><span class="stars">${st}</span><span class="m">Zoey &amp; ${esc(n)} · ${esc(x.o)}${x.m?`, “${esc(x.m)}”`:''}${x.c?' · klein verschil':''}</span></div>`}).join('');
+      const head=ps.length>1?`<p class="who">${esc(T('withP')(p.label))}</p>`:'';
+      if(!ms.length)return head+`<div class="panel"><p>${esc(T('noMatches')(p.label))}</p></div>`;
+      return head+ms.map(n=>{const x=info(n);const st=[SP.has(n)?`<span>${T('topYou')}</span>`:'',p.s.has(n)?`<span>${esc(T('topP')(p.label))}</span>`:''].join('');return `<div class="match"><span class="n">${esc(n)}</span><span class="stars">${st}</span><span class="m">Zoey &amp; ${esc(n)} · ${esc(trO(x.o))}${x.m?`, “${esc(trM(x.m))}”`:''}${x.c?' · '+T('slight'):''}</span></div>`}).join('');
     }).join('');
   }
   $('#favc').textContent=`(${L.size})`;
-  $('#favs').innerHTML=L.size?[...L].sort((a,b)=>(SP.has(b)-SP.has(a))||a.localeCompare(b)).map(n=>`<button class="chip${SP.has(n)?' s':''}" data-un="${esc(n)}">${SP.has(n)?'★ ':''}${esc(n)}</button>`).join(''):'<p class="sub">Nog geen favorieten.</p>';
+  $('#favs').innerHTML=L.size?[...L].sort((a,b)=>(SP.has(b)-SP.has(a))||a.localeCompare(b)).map(n=>`<button class="chip${SP.has(n)?' s':''}" data-un="${esc(n)}">${SP.has(n)?'★ ':''}${esc(n)}</button>`).join(''):`<p class="sub">${T('noFavs')}</p>`;
 }
 function b64(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function myRaw(){return b64([...L].map(n=>SP.has(n)?n+'*':n).join(','))}
@@ -353,27 +446,27 @@ function renderShare(){
   const st=$('#status');
   $('#codepanel').hidden=cloud;$('#acct').hidden=!(cloud&&me);
   if(cloud){
-    const names=Object.keys(remote).map(id=>labels[id]||'Partner');
+    const names=Object.keys(remote).map(id=>labels[id]||T('partner'));
     st.className='status'+(live?' on':'');
-    st.textContent=note||(names.length?`Gekoppeld met ${names.join(' en ')}. Jullie swipes worden automatisch vergeleken.`:'Je partner heeft nog niet ingelogd of geswipet. Zodra dat gebeurt, verschijnen jullie matches vanzelf.');
-    $('#acctxt').textContent=`Ingelogd als ${myName||'jij'}`;
+    st.textContent=(note&&T(note))||(names.length?T('cloudLinked')(names.join(T('and'))):T('cloudWaiting'));
+    $('#acctxt').textContent=T('loggedAs')(myName||T('you'));
   }else{
     st.className='status';
-    st.textContent='Je swipes blijven op deze telefoon bewaard. Koppel met je partner via een code.';
+    st.textContent=T('localStatus');
   }
   const raw=myRaw();
-  $('#mycode').value=L.size?'Z1.'+raw:'Swipe eerst een paar namen naar rechts.';
+  $('#mycode').value=L.size?'Z1.'+raw:T('swipeFirst');
   const canLink=!cloud&&/^https?:$/.test(location.protocol)&&L.size;
   $('#linkp').hidden=!canLink;
   if(canLink){const u=location.origin+location.pathname+'#z='+raw;const a=$('#mylink');a.href=u;a.textContent=u.length>70?u.slice(0,67)+'…':u}
   $('#unlink').hidden=!codeP;
   $('#strict').checked=strict;
   const all=allNames(),nStrict=all.filter(x=>!x.c).length;
-  $('#strictn').textContent=`(${nStrict} van de ${all.length})`;
-  $('#notxt').textContent=N.size?`Je hebt ${N.size} ${N.size===1?'naam':'namen'} afgewezen. Smaak verandert soms na een paar weken.`:'Je hebt nog geen namen afgewezen.';
+  $('#strictn').textContent=T('strictN')(nStrict,all.length);
+  $('#notxt').textContent=T('noTxt')(N.size);
   $('#resetNo').disabled=!N.size;
-  $('#whyh').textContent=`Hoe zijn deze ${NAMES.length} namen gekozen?`;
-  $('#customn').textContent=CUSTOM.size?` Jullie hebben zelf ${CUSTOM.size} ${CUSTOM.size===1?'naam':'namen'} toegevoegd.`:'';
+  $('#whyh').textContent=T('whyH')(NAMES.length);
+  $('#customn').textContent=T('customN')(CUSTOM.size);
 }
 function renderAll(){renderDeck();renderHeader();renderMatches();renderShare()}
 
@@ -403,7 +496,7 @@ function bindTop(){
 }
 function showMatch(n,p){
   const o=$('#over');
-  o.innerHTML=`<p class="t">Het is een match</p><p class="big">${esc(n)}</p><p class="w">Jij en ${esc(p.label)} vinden deze naam allebei mooi.</p><p class="w">Zoey &amp; ${esc(n)}</p><button class="btn" id="overok">Verder swipen</button>`;
+  o.innerHTML=`<p class="t">${T('itsMatch')}</p><p class="big">${esc(n)}</p><p class="w">${esc(T('both')(p.label))}</p><p class="w">Zoey &amp; ${esc(n)}</p><button class="btn" id="overok">${T('keep')}</button>`;
   o.hidden=false;$('#overok').focus();
 }
 $('#over').addEventListener('click',()=>{$('#over').hidden=true});
@@ -419,22 +512,23 @@ document.addEventListener('click',e=>{
 function resetNo(){if(!N.size)return;N.clear();hist=hist.filter(n=>L.has(n));rebuildQueue();persist();renderAll();show('swipe')}
 $('#bNo').onclick=()=>decide('no');$('#bYes').onclick=()=>decide('yes');$('#bSup').onclick=()=>decide('super');$('#bUndo').onclick=undo;
 $('#resetNo').onclick=resetNo;
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 $('#strict').onchange=e=>{strict=e.target.checked;rebuildQueue();saveLocal();renderAll()};
 document.addEventListener('keydown',e=>{if(view!=='swipe'||e.target.matches('textarea,input'))return;if(e.key==='ArrowRight')decide('yes');if(e.key==='ArrowLeft')decide('no');if(e.key==='ArrowUp')decide('super');if(e.key==='Backspace')undo()});
-$('#copy').onclick=async()=>{const ta=$('#mycode');if(!L.size)return;try{await navigator.clipboard.writeText(ta.value);$('#cmsg').textContent='Gekopieerd. Plak hem in WhatsApp.'}catch(e){ta.focus();ta.select();$('#cmsg').textContent='Kopieer de geselecteerde tekst handmatig.'}};
-$('#cmp').onclick=()=>{const p=decode($('#pcode').value);if(!p){$('#cmsg').textContent='Deze code herken ik niet. Plak de hele code, inclusief Z1.';return}
-  codeP=p;learn(p.l,'Toegevoegd door je partner');persist();$('#pcode').value='';const ms=matchesWith({l:new Set(p.l),s:new Set(p.s)});$('#cmsg').textContent=`Gekoppeld: ${ms.length} ${ms.length===1?'match':'matches'}.`;renderAll();if(ms.length)show('matches')};
-$('#unlink').onclick=()=>{codeP=null;persist();$('#cmsg').textContent='Code ontkoppeld.';renderAll()};
+$('#copy').onclick=async()=>{const ta=$('#mycode');if(!L.size)return;try{await navigator.clipboard.writeText(ta.value);$('#cmsg').textContent=T('copied')}catch(e){ta.focus();ta.select();$('#cmsg').textContent=T('copyManual')}};
+$('#cmp').onclick=()=>{const p=decode($('#pcode').value);if(!p){$('#cmsg').textContent=T('badCode');return}
+  codeP=p;learn(p.l,'Toegevoegd door je partner');persist();$('#pcode').value='';const ms=matchesWith({l:new Set(p.l),s:new Set(p.s)});$('#cmsg').textContent=T('linked')(ms.length);renderAll();if(ms.length)show('matches')};
+$('#unlink').onclick=()=>{codeP=null;persist();$('#cmsg').textContent=T('unlinked');renderAll()};
 const docId=n=>'n-'+b64(n);
 $('#addf').onsubmit=e=>{
   e.preventDefault();const msg=$('#addmsg');const n=tidy($('#addn').value);
-  if(!okName(n)){msg.textContent='Gebruik alleen letters, een spatie, koppelteken of apostrof (max. 30 tekens).';return}
+  if(!okName(n)){msg.textContent=T('addBad');return}
   const known=[...BY.keys(),...CUSTOM.keys()].find(k=>k.toLocaleLowerCase('nl')===n.toLocaleLowerCase('nl'));
-  if(known){msg.textContent=L.has(known)?`${known} staat al bij je favorieten.`:`${known} stond al in de lijst. Ik heb hem bij je favorieten gezet.`;if(!L.has(known)){N.delete(known);L.add(known);queue=queue.filter(q=>q!==known);persist();renderAll()}return}
+  if(known){msg.textContent=L.has(known)?T('addInFav')(known):T('addExisted')(known);if(!L.has(known)){N.delete(known);L.add(known);queue=queue.filter(q=>q!==known);persist();renderAll()}return}
   const x=addCustom({n,m:$('#addm').value.trim(),o:'Eigen toevoeging'});if(!x)return;
   L.add(n);N.delete(n);hist.push(n);rebuildQueue();persist();
   if(sb&&me)sb.from('custom_names').upsert({name:x.n,meaning:x.m},{onConflict:'name',ignoreDuplicates:true}).then(()=>{},()=>{});
-  $('#addn').value='';$('#addm').value='';msg.textContent=`${n} is toegevoegd aan je favorieten.`;renderAll();
+  $('#addn').value='';$('#addm').value='';msg.textContent=T('added')(n);renderAll();
   const p=partners().find(p=>p.l.has(n));if(p)showMatch(n,p);
 };
 
@@ -443,7 +537,7 @@ async function pushSync(){
   if(!sb||!me)return;if(writing){dirty=true;return}writing=true;
   let failed=false;
   try{const {error}=await sb.from('swipes').upsert({user_id:me,display_name:myName,liked:[...L],top:[...SP],nope:[...N],updated_at:new Date().toISOString()});if(error)throw error;if(note){note='';renderShare()}}
-  catch(e){failed=true;note='Even geen verbinding. Je swipes staan veilig op deze telefoon en worden verstuurd zodra het weer lukt.';renderShare()}
+  catch(e){failed=true;note='offline';renderShare()}
   writing=false;
   if(failed){clearTimeout(retry);retry=setTimeout(pushSync,8000)}else if(dirty){dirty=false;pushSync()}
 }
@@ -457,7 +551,7 @@ function adopt(v){
 function takeRow(r){
   if(!r||typeof r.user_id!=='string'||r.user_id===me)return false;
   const prev=remote[r.user_id];remote[r.user_id]={l:valid(r.liked),s:valid(r.top)};
-  labels[r.user_id]=tidy(r.display_name).slice(0,30)||'Partner';
+  labels[r.user_id]=tidy(r.display_name).slice(0,30)||'';
   learn(remote[r.user_id].l,'Toegevoegd door je partner');
   return prev;
 }
@@ -483,7 +577,7 @@ async function startCloud(u){
   if(owner&&owner!==me){L.clear();SP.clear();N.clear();hist=[];codeP=null}
   owner=me;saveLocal();
   let mine=null;
-  try{mine=await refresh()}catch(e){note='De database is niet bereikbaar. Is het Supabase-project gepauzeerd? Je kunt gewoon swipen; alles wordt later verstuurd.';}
+  try{mine=await refresh()}catch(e){note='dbDown';}
   myName=tidy(mine&&mine.display_name).slice(0,30);
   if(!myName){
     const guess=tidy((u.email||'').split('@')[0].replace(/[._\d]+/g,' ')).split(' ')[0]||'';
@@ -502,7 +596,7 @@ async function startCloud(u){
     .on('postgres_changes',{event:'*',schema:'public',table:'swipes'},p=>{const r=p.new;if(!r||r.user_id===me)return;const prev=takeRow(r);
       const fresh=remote[r.user_id].l.filter(n=>L.has(n)&&!(prev&&prev.l.includes(n)));
       rebuildQueue();renderAll();
-      if(fresh.length&&$('#over').hidden)showMatch(fresh[0],{label:labels[r.user_id]})})
+      if(fresh.length&&$('#over').hidden)showMatch(fresh[0],{label:labels[r.user_id]||T('partner')})})
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'custom_names'},p=>{if(takeCustom(p.new)){rebuildQueue();saveLocal();renderAll()}})
     .subscribe(st=>{live=st==='SUBSCRIBED';renderHeader();renderShare()});
   clearInterval(poll);
@@ -516,23 +610,23 @@ function showAuth(step){['f1','f2','f3'].forEach(f=>$('#'+f).hidden=f!==step);$(
   const el=step==='f1'?$('#email'):step==='f2'?$('#otp'):$('#dname');setTimeout(()=>el.focus(),50)}
 function authError(e){
   const m=String(e&&e.message||'').toLowerCase(),st=e&&e.status;
-  if(st===429||m.includes('rate')||m.includes('seconds'))return 'Te veel pogingen achter elkaar. Wacht een minuut en probeer het opnieuw.';
-  if(m.includes('signup')||m.includes('not allowed')||m.includes('not found'))return 'Dit e-mailadres heeft geen toegang. Gebruik het adres dat in Supabase is toegevoegd.';
-  if(m.includes('expired')||m.includes('invalid')||m.includes('token'))return 'Deze code klopt niet of is verlopen. Vraag een nieuwe code aan.';
-  if(m.includes('fetch')||m.includes('network'))return 'Geen verbinding met de server. Controleer je internet, of het Supabase-project staat op pauze.';
-  return 'Dat lukte niet: '+(e&&e.message||'onbekende fout');
+  if(st===429||m.includes('rate')||m.includes('seconds'))return T('authRate');
+  if(m.includes('signup')||m.includes('not allowed')||m.includes('not found'))return T('authNoAccess');
+  if(m.includes('expired')||m.includes('invalid')||m.includes('token'))return T('authBadCode');
+  if(m.includes('fetch')||m.includes('network'))return T('authNet');
+  return T('authOther')(e&&e.message||T('unknown'));
 }
 function initCloud(){
-  if(!window.supabase||!window.supabase.createClient){showAuth('f1');$('#f1').hidden=true;$('#authmsg').textContent='De inlogdienst kon niet laden. Controleer je internet en herlaad de pagina.';return}
+  if(!window.supabase||!window.supabase.createClient){showAuth('f1');$('#f1').hidden=true;$('#authmsg').textContent=T('libFail');return}
   sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   $('#email').value=lastEmail;
   $('#f1').onsubmit=async e=>{e.preventDefault();const email=$('#email').value.trim().toLowerCase();if(!email)return;
-    const btn=e.submitter||$('#f1 button');btn.disabled=true;$('#authmsg').textContent='Code wordt verstuurd...';
+    const btn=e.submitter||$('#f1 button');btn.disabled=true;$('#authmsg').textContent=T('sending');
     const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});btn.disabled=false;
     if(error){$('#authmsg').textContent=authError(error);return}
-    lastEmail=email;saveLocal();$('#otpto').textContent=`Verstuurd naar ${email}. Kijk ook in je spam.`;showAuth('f2')};
-  $('#f2').onsubmit=async e=>{e.preventDefault();const token=$('#otp').value.replace(/\D/g,'');if(token.length<6){$('#authmsg').textContent='Typ de hele code.';return}
-    const btn=e.submitter||$('#f2 button');btn.disabled=true;$('#authmsg').textContent='Even controleren...';
+    lastEmail=email;saveLocal();$('#otpto').textContent=T('sentTo')(email);showAuth('f2')};
+  $('#f2').onsubmit=async e=>{e.preventDefault();const token=$('#otp').value.replace(/\D/g,'');if(token.length<6){$('#authmsg').textContent=T('fullCode');return}
+    const btn=e.submitter||$('#f2 button');btn.disabled=true;$('#authmsg').textContent=T('checking');
     const {data,error}=await sb.auth.verifyOtp({email:lastEmail,token,type:'email'});btn.disabled=false;
     if(error||!data||!data.user){$('#authmsg').textContent=authError(error);return}
     $('#otp').value='';$('#authmsg').textContent='';startCloud(data.user)};
@@ -543,11 +637,11 @@ function initCloud(){
   sb.auth.getSession().then(({data})=>{const u=data&&data.session&&data.session.user;if(u)startCloud(u);else showAuth('f1')},()=>showAuth('f1'));
 }
 
-if(!NAMES.length){document.querySelector('#deck').innerHTML='<div class="empty"><h2>Namenlijst niet geladen</h2><p>Herlaad de pagina.</p></div>';}
+if(!NAMES.length){applyStatic();document.querySelector('#deck').innerHTML=`<div class="empty"><h2>${T('noList')}</h2><p>${T('reload')}</p></div>`;}
 else{
   const hm=location.hash.match(/z=([\w-]+)/);
   if(hm){const p=decode(hm[1]);if(p){codeP=p;learn(p.l,'Toegevoegd door je partner');saveLocal()}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-  rebuildQueue();renderAll();
+  applyStatic();rebuildQueue();renderAll();
   if(hm&&codeP)show('matches');
   if(cloud)initCloud();
 }

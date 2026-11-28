@@ -1,6 +1,6 @@
 # Zusje voor Zoey
 
-Tinder-achtige babynamen-app voor twee telefoons. Swipe rechts (ja), links (nee) of omhoog (topfavoriet). Namen die jullie allebei leuk vinden worden een match.
+Tinder-achtige babynamen-app voor twee telefoons, in het Nederlands en het Engels. Swipe rechts (ja), links (nee) of omhoog (topfavoriet). Namen die jullie allebei leuk vinden worden een match.
 
 - 1029 meisjesnamen. 705 klinken in het Nederlands en Engels gelijk; 324 hebben een klein verschil (klinker, klemtoon, u, eind-e, V/W of th), dat op de kaart staat. In de app kun je de tweede groep uitzetten.
 
@@ -11,6 +11,7 @@ Tinder-achtige babynamen-app voor twee telefoons. Swipe rechts (ja), links (nee)
 ## Bestanden
 - `index.html`: de app.
 - `names.js`: de namenlijst.
+- `names-en.js`: Engelse vertaling van herkomst en betekenis. Een ontbrekende vertaling valt terug op het Nederlands.
 - `config.js`: Supabase-adres en publieke sleutel.
 - `supabase/schema.sql`: database en toegangsregels.
 

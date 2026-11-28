@@ -1,6 +1,6 @@
 # Inloggen met e-mail instellen
 
-Eenmalig, ongeveer 15 minuten. Daarna loggen jullie allebei in met een code per e-mail en zien jullie live elkaars matches.
+Eenmalig, ongeveer 15 minuten. Daarna loggen jullie allebei in met een code per e-mail en zien jullie live elkaars matches. De app is in het Nederlands en het Engels; ieder kiest zelf de taal.
 
 ## 1. Supabase-project aanmaken
 1. Ga naar [supabase.com](https://supabase.com) en maak een gratis account (inloggen met GitHub kan).
@@ -23,15 +23,15 @@ Wie niet in deze lijst staat, kan niet inloggen, ook niet als hij de link van de
 ## 4. Code in plaats van link in de e-mail
 Standaard stuurt Supabase een inloglink. Een link opent op een iPhone in Safari en niet in de app op je beginscherm, dus we gebruiken een code.
 
-**Authentication → Emails → Templates → Magic Link**:
-- Onderwerp: `Je inlogcode voor Zusje voor Zoey`
+**Authentication → Emails → Templates → Magic Link**. De app is Nederlands en Engels, maar Supabase stuurt één versie van de mail, dus het sjabloon is tweetalig:
+- Onderwerp: `Je inlogcode / Your login code`
 - Bericht (vervang alles):
 
 ```html
-<h2>Je inlogcode</h2>
-<p>Typ deze code in de app:</p>
+<p>Je inlogcode voor Zusje voor Zoey / Your login code for A Sister for Zoey:</p>
 <p style="font-size:28px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
-<p>De code blijft een uur geldig.</p>
+<p>Typ deze code in de app. Hij blijft een uur geldig.<br>
+Enter this code in the app. It is valid for one hour.</p>
 ```
 
 ## 5. Zorgen dat de e-mail ook bij je vrouw aankomt
