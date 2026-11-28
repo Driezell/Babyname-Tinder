@@ -91,8 +91,8 @@ h3{font-size:16px;margin:26px 0 6px}
 .panel h3{margin:0 0 6px}
 .panel p{margin:0 0 10px;font-size:15px}
 label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-textarea,input[type=text]{width:100%;font:15px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;resize:none;overflow-wrap:anywhere}
-input[type=text]{font:16px/1.4 Figtree,system-ui,sans-serif;min-height:44px}
+textarea,input[type=text],input[type=email]{width:100%;font:15px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;resize:none;overflow-wrap:anywhere}
+input[type=text],input[type=email]{font:16px/1.4 Figtree,system-ui,sans-serif;min-height:44px}
 .opt{font-weight:400;color:var(--soft)}
 .addn{margin-top:26px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
@@ -111,6 +111,15 @@ details li{margin-bottom:6px}
 #over .big{font:400 clamp(64px,22vw,120px)/.95 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;overflow-wrap:anywhere}
 #over .w{font-size:16px}
 #over .btn{background:#fff;color:#a8241d;margin-top:22px}
+.auth{position:fixed;inset:0;z-index:8;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 8vh) max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
+.authbox{max-width:420px;margin:0 auto}
+.authbox h1{font-size:44px;margin-bottom:10px}
+.authbox .card2{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:20px}
+.authbox .btn{width:100%}
+.authbox .btn.ghost{margin-top:10px}
+#otp{font:600 26px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;text-align:center}
+.acct{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.acct p{margin:0}
 @media (max-height:620px){.sprig{display:none}.mean{margin-top:10px;font-size:21px}.pre{font-size:22px}.inner{padding:14px 12px}.rb.big{width:58px;height:58px}.rb.mid{width:50px;height:50px}.rb.sm{width:44px;height:44px}.acts{padding-bottom:8px}.tip{margin-bottom:6px}}
 @media (prefers-reduced-motion:reduce){.card,.rb{transition:none!important}}
 </style>
@@ -153,7 +162,8 @@ details li{margin-bottom:6px}
     <section class="view scroll" id="v-share" role="tabpanel" aria-label="Delen" hidden>
       <h2 class="vt">Samen swipen</h2>
       <p class="status" id="status"></p>
-      <div class="panel">
+      <div class="panel acct" id="acct" hidden><p id="acctxt"></p><button class="btn ghost" id="logout" style="margin-top:0">Uitloggen</button></div>
+      <div class="panel" id="codepanel">
         <h3 id="codeh">Koppelen met een code</h3>
         <label for="mycode" style="margin-top:4px">Jouw code</label>
         <textarea id="mycode" rows="3" readonly></textarea>
@@ -197,6 +207,35 @@ details li{margin-bottom:6px}
 </div>
 <div id="over" hidden role="dialog" aria-modal="true" aria-label="Match"></div>
 <p class="sr" id="sr" aria-live="polite"></p>
+<div class="auth" id="auth" hidden>
+  <div class="authbox">
+    <h1>Zusje voor <i>Zoey</i></h1>
+    <p class="sub" id="authsub">Swipe samen door ruim 1000 namen. Log in met je e-mailadres; je krijgt een code per e-mail.</p>
+    <div class="card2">
+      <form id="f1" autocomplete="on">
+        <label for="email" style="margin-top:0">E-mailadres</label>
+        <input id="email" type="email" inputmode="email" autocomplete="email" required>
+        <button class="btn" type="submit">Stuur code</button>
+      </form>
+      <form id="f2" hidden>
+        <label for="otp" style="margin-top:0">Code uit de e-mail</label>
+        <input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>
+        <p class="msg" id="otpto"></p>
+        <button class="btn" type="submit">Inloggen</button>
+        <button class="btn ghost" type="button" id="back">Ander e-mailadres</button>
+      </form>
+      <form id="f3" hidden>
+        <label for="dname" style="margin-top:0">Hoe heet je?</label>
+        <input id="dname" type="text" maxlength="30" autocomplete="given-name" required>
+        <p class="msg">Zo ziet je partner wie welke naam koos.</p>
+        <button class="btn" type="submit">Verder</button>
+      </form>
+      <p class="msg" id="authmsg" role="status"></p>
+    </div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script src="names.js"></script>
 <script>
 {
@@ -223,15 +262,18 @@ let L=new Set(valid(saved.l)),SP=new Set(valid(saved.s)),N=new Set(valid(saved.n
 let codeP=saved.p?{l:valid(saved.p.l),s:valid(saved.p.s)}:null;
 let strict=!!saved.strict,hist=valid(saved.h);
 let queue=[],remote={},labels={},busy=false,view='swipe';
-let db=null,user=null,me=null,live=false,readOnly=false,note='';
-const inClaude=!!(window.claude&&window.claude.use);
+const CFG=window.ZOEY_CONFIG||{};
+const cloud=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+let sb=null,me=null,myName='',live=false,note='',owner=saved.o||null;
+const readOnly=false;
 const SPRIG='<svg class="sprig" viewBox="0 0 150 34" aria-hidden="true"><path d="M6 26C44 8 106 8 144 26"/><ellipse class="lf" cx="34" cy="17" rx="8" ry="3" transform="rotate(-32 34 17)"/><ellipse class="lf" cx="52" cy="12" rx="8" ry="3" transform="rotate(24 52 12)"/><ellipse class="lf" cx="98" cy="12" rx="8" ry="3" transform="rotate(-24 98 12)"/><ellipse class="lf" cx="116" cy="17" rx="8" ry="3" transform="rotate(32 116 17)"/><circle class="bl" cx="75" cy="9" r="4"/><circle class="bl" cx="68" cy="13" r="2.4"/><circle class="bl" cx="82" cy="13" r="2.4"/></svg>';
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 const avail=n=>!strict||!info(n).c;
 const open=n=>!L.has(n)&&!N.has(n);
 function rebuildQueue(){queue=queue.filter(n=>open(n)&&avail(n));const inQ=new Set(queue);const fresh=allNames().map(x=>x.n).filter(n=>open(n)&&avail(n)&&!inQ.has(n));const mine=fresh.filter(n=>CUSTOM.has(n));queue=mine.concat(queue,shuffle(fresh.filter(n=>!CUSTOM.has(n))))}
-function saveLocal(){store.set({l:[...L],s:[...SP],n:[...N],p:codeP,strict,h:hist,c:[...CUSTOM.values()]})}
+function saveLocal(){store.set({l:[...L],s:[...SP],n:[...N],p:codeP,strict,h:hist,c:[...CUSTOM.values()],o:owner,e:lastEmail})}
+let lastEmail=typeof saved.e==='string'?saved.e:'';
 function persist(){saveLocal();pushSync()}
 
 function partners(){
@@ -280,8 +322,6 @@ function renderHeader(){
 let mTok=0;
 async function renderMatches(){
   const tok=++mTok;
-  const ids=Object.keys(remote);
-  if(user&&ids.length){try{const ps=await user.profiles(ids);if(tok!==mTok)return;ids.forEach(id=>labels[id]=(ps[id]&&ps[id].name)||'Partner')}catch(e){}}
   const ps=partners();
   const ml=$('#mlist');
   if(!ps.length){
@@ -311,18 +351,19 @@ function decode(str){
 function learn(list,origin){let added=false;list.forEach(n=>{if(!BY.has(n)&&!CUSTOM.has(n)&&addCustom({n,o:origin}))added=true});if(added){rebuildQueue();saveLocal()}return added}
 function renderShare(){
   const st=$('#status');
-  if(live&&!readOnly){
-    const n=Object.keys(remote).length;
-    st.className='status on';
-    st.textContent=`Live gekoppeld: wie deze pagina opent en swipet, wordt automatisch vergeleken. ${n?`Nu met ${n===1?'1 persoon':n+' personen'}.`:'Je partner heeft nog niet geswipet.'}`;
+  $('#codepanel').hidden=cloud;$('#acct').hidden=!(cloud&&me);
+  if(cloud){
+    const names=Object.keys(remote).map(id=>labels[id]||'Partner');
+    st.className='status'+(live?' on':'');
+    st.textContent=note||(names.length?`Gekoppeld met ${names.join(' en ')}. Jullie swipes worden automatisch vergeleken.`:'Je partner heeft nog niet ingelogd of geswipet. Zodra dat gebeurt, verschijnen jullie matches vanzelf.');
+    $('#acctxt').textContent=`Ingelogd als ${myName||'jij'}`;
   }else{
     st.className='status';
-    st.textContent=inClaude?`${note||'Live koppelen is (nog) niet beschikbaar.'} Gebruik de code hieronder.`:'Je swipes blijven op deze telefoon bewaard. Koppel met je partner via een code.';
+    st.textContent='Je swipes blijven op deze telefoon bewaard. Koppel met je partner via een code.';
   }
-  $('#codeh').textContent=live&&!readOnly?'Of: koppelen met een code':'Koppelen met een code';
   const raw=myRaw();
   $('#mycode').value=L.size?'Z1.'+raw:'Swipe eerst een paar namen naar rechts.';
-  const canLink=!inClaude&&/^https?:$/.test(location.protocol)&&L.size;
+  const canLink=!cloud&&/^https?:$/.test(location.protocol)&&L.size;
   $('#linkp').hidden=!canLink;
   if(canLink){const u=location.origin+location.pathname+'#z='+raw;const a=$('#mylink');a.href=u;a.textContent=u.length>70?u.slice(0,67)+'…':u}
   $('#unlink').hidden=!codeP;
@@ -392,51 +433,114 @@ $('#addf').onsubmit=e=>{
   if(known){msg.textContent=L.has(known)?`${known} staat al bij je favorieten.`:`${known} stond al in de lijst. Ik heb hem bij je favorieten gezet.`;if(!L.has(known)){N.delete(known);L.add(known);queue=queue.filter(q=>q!==known);persist();renderAll()}return}
   const x=addCustom({n,m:$('#addm').value.trim(),o:'Eigen toevoeging'});if(!x)return;
   L.add(n);N.delete(n);hist.push(n);rebuildQueue();persist();
-  if(db&&me&&live&&!readOnly)db.collection('custom').doc(docId(n)).set({n:x.n,m:x.m,by:me}).catch(()=>{});
+  if(sb&&me)sb.from('custom_names').upsert({name:x.n,meaning:x.m},{onConflict:'name',ignoreDuplicates:true}).then(()=>{},()=>{});
   $('#addn').value='';$('#addm').value='';msg.textContent=`${n} is toegevoegd aan je favorieten.`;renderAll();
   const p=partners().find(p=>p.l.has(n));if(p)showMatch(n,p);
 };
 
-let writing=false,dirty=false;
+let writing=false,dirty=false,retry=null;
 async function pushSync(){
-  if(!db||!me||readOnly||!live)return;if(writing){dirty=true;return}writing=true;
-  try{await db.doc('swipes/'+me).set({l:[...L],s:[...SP],n:[...N]})}
-  catch(e){if(e&&(e.code==='invalid_argument'||e.code==='not_granted'||e.code==='revoked')){readOnly=true;live=false;note='Je hebt op deze pagina geen schrijfrechten.';renderAll()}else if(e&&e.code==='unavailable'){dirty=true}}
-  writing=false;if(dirty){dirty=false;setTimeout(pushSync,800)}
+  if(!sb||!me)return;if(writing){dirty=true;return}writing=true;
+  let failed=false;
+  try{const {error}=await sb.from('swipes').upsert({user_id:me,display_name:myName,liked:[...L],top:[...SP],nope:[...N],updated_at:new Date().toISOString()});if(error)throw error;if(note){note='';renderShare()}}
+  catch(e){failed=true;note='Even geen verbinding. Je swipes staan veilig op deze telefoon en worden verstuurd zodra het weer lukt.';renderShare()}
+  writing=false;
+  if(failed){clearTimeout(retry);retry=setTimeout(pushSync,8000)}else if(dirty){dirty=false;pushSync()}
 }
 function adopt(v){
   const before=L.size+'/'+N.size+'/'+SP.size;
-  valid(v.l).forEach(n=>L.add(n));valid(v.s).forEach(n=>SP.add(n));valid(v.n).forEach(n=>{if(!L.has(n))N.add(n)});
+  valid(v.liked).forEach(n=>L.add(n));valid(v.top).forEach(n=>SP.add(n));valid(v.nope).forEach(n=>{if(!L.has(n))N.add(n)});
   N.forEach(n=>{if(L.has(n))N.delete(n)});
-  const remoteSame=valid(v.l).length===L.size&&valid(v.n).length===N.size&&valid(v.s).length===SP.size;
-  rebuildQueue();saveLocal();return !remoteSame||before!==L.size+'/'+N.size+'/'+SP.size;
+  const same=valid(v.liked).length===L.size&&valid(v.nope).length===N.size&&valid(v.top).length===SP.size;
+  rebuildQueue();saveLocal();return !same||before!==L.size+'/'+N.size+'/'+SP.size;
 }
-async function initDb(){
-  if(!inClaude)return;
-  try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch(e){db=null}
-  if(!db||!user){note='Log in bij Claude om live samen te swipen.';renderShare();return}
-  me=await user.id();if(!me){db=null;note='Log in bij Claude om live samen te swipen.';renderShare();return}
-  const timer=setTimeout(()=>{if(!live){note='De gedeelde opslag reageert nog niet.';renderShare()}},10000);
-  let first=true;
-  db.collection('swipes').onSnapshot(snap=>{
-    const r={};let mine=null;
-    for(const d of snap.docs){const v=d.data()||{};if(d.id===me)mine=v;else r[d.id]={l:valid(v.l),s:valid(v.s)}}
-    remote=r;
-    Object.values(r).forEach(v=>learn(v.l,'Toegevoegd door je partner'));
-    if(!snap.metadata.fromCache){clearTimeout(timer);live=true;
-      if(first){first=false;const changed=mine?adopt(mine):(L.size||N.size);if(changed)pushSync()}}
-    renderAll();
-  },e=>{clearTimeout(timer);live=false;note='De gedeelde opslag is niet bereikbaar.';renderAll()});
-  db.collection('custom').onSnapshot(snap=>{
-    let added=false;
-    for(const d of snap.docs){const v=d.data()||{};const n=tidy(v.n);if(!okName(n)||BY.has(n))continue;
-      const ex=CUSTOM.get(n);
-      if(!ex){if(addCustom({n,m:typeof v.m==='string'?v.m:'',o:v.by===me?'Eigen toevoeging':'Toegevoegd door je partner'}))added=true}
-      else if(!ex.m&&typeof v.m==='string'&&v.m){ex.m=v.m.slice(0,60);added=true}}
-    if(added){rebuildQueue();saveLocal();renderAll()}
-  },()=>{});
-  // Names added on this device before live sync was available reach the partner now.
-  [...CUSTOM.values()].filter(x=>x.o==='Eigen toevoeging').forEach(x=>db.collection('custom').doc(docId(x.n)).set({n:x.n,m:x.m,by:me}).catch(()=>{}));
+function takeRow(r){
+  if(!r||typeof r.user_id!=='string'||r.user_id===me)return false;
+  const prev=remote[r.user_id];remote[r.user_id]={l:valid(r.liked),s:valid(r.top)};
+  labels[r.user_id]=tidy(r.display_name).slice(0,30)||'Partner';
+  learn(remote[r.user_id].l,'Toegevoegd door je partner');
+  return prev;
+}
+function takeCustom(r){
+  const n=tidy(r&&r.name);if(!okName(n)||BY.has(n))return false;
+  const ex=CUSTOM.get(n),m=typeof r.meaning==='string'?r.meaning.slice(0,60):'';
+  if(!ex)return !!addCustom({n,m,o:r.added_by===me?'Eigen toevoeging':'Toegevoegd door je partner'});
+  if(!ex.m&&m){ex.m=m;return true}return false;
+}
+async function refresh(){
+  if(!sb||!me)return;
+  const [sw,cn]=await Promise.all([sb.from('swipes').select('*'),sb.from('custom_names').select('name,meaning,added_by')]);
+  if(sw.error)throw sw.error;
+  let mine=null;remote={};
+  for(const r of sw.data||[]){if(r.user_id===me)mine=r;else takeRow(r)}
+  if(!cn.error){let ch=false;(cn.data||[]).forEach(r=>{if(takeCustom(r))ch=true});if(ch){rebuildQueue();saveLocal()}}
+  return mine;
+}
+let channel=null,poll=null;
+async function startCloud(u){
+  me=u.id;
+  // Swipes on this phone that belong to someone else (a partner who logged out here) never merge into this account.
+  if(owner&&owner!==me){L.clear();SP.clear();N.clear();hist=[];codeP=null}
+  owner=me;saveLocal();
+  let mine=null;
+  try{mine=await refresh()}catch(e){note='De database is niet bereikbaar. Is het Supabase-project gepauzeerd? Je kunt gewoon swipen; alles wordt later verstuurd.';}
+  myName=tidy(mine&&mine.display_name).slice(0,30);
+  if(!myName){
+    const guess=tidy((u.email||'').split('@')[0].replace(/[._\d]+/g,' ')).split(' ')[0]||'';
+    $('#dname').value=guess;showAuth('f3');
+    await new Promise(res=>{$('#f3').onsubmit=e=>{e.preventDefault();const v=tidy($('#dname').value).slice(0,30);if(!v)return;myName=v;res()}});
+  }
+  $('#auth').hidden=true;
+  if(mine)adopt(mine);
+  pushSync();
+  // Own names added before logging in reach the partner now.
+  const mineCustom=[...CUSTOM.values()].filter(x=>x.o==='Eigen toevoeging').map(x=>({name:x.n,meaning:x.m}));
+  if(mineCustom.length)sb.from('custom_names').upsert(mineCustom,{onConflict:'name',ignoreDuplicates:true}).then(()=>{},()=>{});
+  rebuildQueue();renderAll();
+  if(channel)sb.removeChannel(channel);
+  channel=sb.channel('zusje-voor-zoey')
+    .on('postgres_changes',{event:'*',schema:'public',table:'swipes'},p=>{const r=p.new;if(!r||r.user_id===me)return;const prev=takeRow(r);
+      const fresh=remote[r.user_id].l.filter(n=>L.has(n)&&!(prev&&prev.l.includes(n)));
+      rebuildQueue();renderAll();
+      if(fresh.length&&$('#over').hidden)showMatch(fresh[0],{label:labels[r.user_id]})})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'custom_names'},p=>{if(takeCustom(p.new)){rebuildQueue();saveLocal();renderAll()}})
+    .subscribe(st=>{live=st==='SUBSCRIBED';renderHeader();renderShare()});
+  clearInterval(poll);
+  poll=setInterval(()=>{if(document.visibilityState==='visible')resync()},60000);
+}
+async function resync(){try{await refresh();note='';renderAll();if(dirty||retry)pushSync()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me)resync()});
+addEventListener('online',()=>{if(me){resync();pushSync()}});
+
+function showAuth(step){['f1','f2','f3'].forEach(f=>$('#'+f).hidden=f!==step);$('#auth').hidden=false;$('#authmsg').textContent='';
+  const el=step==='f1'?$('#email'):step==='f2'?$('#otp'):$('#dname');setTimeout(()=>el.focus(),50)}
+function authError(e){
+  const m=String(e&&e.message||'').toLowerCase(),st=e&&e.status;
+  if(st===429||m.includes('rate')||m.includes('seconds'))return 'Te veel pogingen achter elkaar. Wacht een minuut en probeer het opnieuw.';
+  if(m.includes('signup')||m.includes('not allowed')||m.includes('not found'))return 'Dit e-mailadres heeft geen toegang. Gebruik het adres dat in Supabase is toegevoegd.';
+  if(m.includes('expired')||m.includes('invalid')||m.includes('token'))return 'Deze code klopt niet of is verlopen. Vraag een nieuwe code aan.';
+  if(m.includes('fetch')||m.includes('network'))return 'Geen verbinding met de server. Controleer je internet, of het Supabase-project staat op pauze.';
+  return 'Dat lukte niet: '+(e&&e.message||'onbekende fout');
+}
+function initCloud(){
+  if(!window.supabase||!window.supabase.createClient){showAuth('f1');$('#f1').hidden=true;$('#authmsg').textContent='De inlogdienst kon niet laden. Controleer je internet en herlaad de pagina.';return}
+  sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  $('#email').value=lastEmail;
+  $('#f1').onsubmit=async e=>{e.preventDefault();const email=$('#email').value.trim().toLowerCase();if(!email)return;
+    const btn=e.submitter||$('#f1 button');btn.disabled=true;$('#authmsg').textContent='Code wordt verstuurd...';
+    const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});btn.disabled=false;
+    if(error){$('#authmsg').textContent=authError(error);return}
+    lastEmail=email;saveLocal();$('#otpto').textContent=`Verstuurd naar ${email}. Kijk ook in je spam.`;showAuth('f2')};
+  $('#f2').onsubmit=async e=>{e.preventDefault();const token=$('#otp').value.replace(/\D/g,'');if(token.length<6){$('#authmsg').textContent='Typ de hele code.';return}
+    const btn=e.submitter||$('#f2 button');btn.disabled=true;$('#authmsg').textContent='Even controleren...';
+    const {data,error}=await sb.auth.verifyOtp({email:lastEmail,token,type:'email'});btn.disabled=false;
+    if(error||!data||!data.user){$('#authmsg').textContent=authError(error);return}
+    $('#otp').value='';$('#authmsg').textContent='';startCloud(data.user)};
+  $('#back').onclick=()=>showAuth('f1');
+  $('#logout').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}
+    if(channel)sb.removeChannel(channel);clearInterval(poll);
+    me=null;myName='';live=false;remote={};owner=null;L.clear();SP.clear();N.clear();hist=[];queue=[];saveLocal();rebuildQueue();renderAll();show('swipe');showAuth('f1')};
+  sb.auth.getSession().then(({data})=>{const u=data&&data.session&&data.session.user;if(u)startCloud(u);else showAuth('f1')},()=>showAuth('f1'));
 }
 
 if(!NAMES.length){document.querySelector('#deck').innerHTML='<div class="empty"><h2>Namenlijst niet geladen</h2><p>Herlaad de pagina.</p></div>';}
@@ -445,7 +549,7 @@ else{
   if(hm){const p=decode(hm[1]);if(p){codeP=p;learn(p.l,'Toegevoegd door je partner');saveLocal()}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   rebuildQueue();renderAll();
   if(hm&&codeP)show('matches');
-  initDb();
+  if(cloud)initCloud();
 }
 }
 </script>
