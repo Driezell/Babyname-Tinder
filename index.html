@@ -91,8 +91,8 @@ h3{font-size:16px;margin:26px 0 6px}
 .panel h3{margin:0 0 6px}
 .panel p{margin:0 0 10px;font-size:15px}
 label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-textarea,input[type=text],input[type=email]{width:100%;font:15px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;resize:none;overflow-wrap:anywhere}
-input[type=text],input[type=email]{font:16px/1.4 Figtree,system-ui,sans-serif;min-height:44px}
+textarea,input[type=text],input[type=email],input[type=password]{width:100%;font:15px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;resize:none;overflow-wrap:anywhere}
+input[type=text],input[type=email],input[type=password]{font:16px/1.4 Figtree,system-ui,sans-serif;min-height:44px}
 .opt{font-weight:400;color:var(--soft)}
 .addn{margin-top:26px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
@@ -117,7 +117,6 @@ details li{margin-bottom:6px}
 .authbox .card2{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:20px}
 .authbox .btn{width:100%}
 .authbox .btn.ghost{margin-top:10px}
-#otp{font:600 26px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;text-align:center}
 .acct{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .acct p{margin:0}
 .lang{display:inline-flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden;flex:none}
@@ -166,7 +165,7 @@ details li{margin-bottom:6px}
     <section class="view scroll" id="v-share" role="tabpanel" data-ta="tabShare" hidden>
       <h2 class="vt" data-t="shTitle"></h2>
       <p class="status" id="status"></p>
-      <div class="panel acct" id="acct" hidden><p id="acctxt"></p><button class="btn ghost" id="logout" style="margin-top:0" data-t="logout"></button></div>
+      <div class="panel acct" id="acct" hidden><p id="acctxt"></p><div class="row" style="margin:0"><button class="btn ghost" id="chpw" style="margin-top:0" data-t="changePw"></button><button class="btn ghost" id="logout" style="margin-top:0" data-t="logout"></button></div></div>
       <div class="panel" id="codepanel">
         <h3 id="codeh" data-t="codeTitle"></h3>
         <label for="mycode" style="margin-top:4px" data-t="myCode"></label>
@@ -214,15 +213,19 @@ details li{margin-bottom:6px}
     <div class="card2">
       <form id="f1" autocomplete="on">
         <label for="email" style="margin-top:0" data-t="email"></label>
-        <input id="email" type="email" inputmode="email" autocomplete="email" required>
-        <button class="btn" type="submit" data-t="sendCode"></button>
+        <input id="email" type="email" inputmode="email" autocomplete="username" required>
+        <label for="pw" data-t="password"></label>
+        <input id="pw" type="password" autocomplete="current-password" required>
+        <button class="btn" type="submit" data-t="login"></button>
+        <p class="msg" data-t="forgot"></p>
       </form>
       <form id="f2" hidden>
-        <label for="otp" style="margin-top:0" data-t="otp"></label>
-        <input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>
-        <p class="msg" id="otpto"></p>
-        <button class="btn" type="submit" data-t="login"></button>
-        <button class="btn ghost" type="button" id="back" data-t="otherEmail"></button>
+        <input type="email" autocomplete="username" id="email2" hidden>
+        <label for="npw" style="margin-top:0" data-t="newPwTitle"></label>
+        <input id="npw" type="password" autocomplete="new-password" minlength="8" required>
+        <p class="msg" data-t="newPwHelp"></p>
+        <button class="btn" type="submit" data-t="save"></button>
+        <button class="btn ghost" type="button" id="back" data-t="cancel" hidden></button>
       </form>
       <form id="f3" hidden>
         <label for="dname" style="margin-top:0" data-t="dname"></label>
@@ -263,7 +266,7 @@ codeTitle:'Koppelen met een code',myCode:'Jouw code',copy:'Kopieer mijn code',or
 cmp:'Vergelijk',unlink:'Ontkoppel code',codeHelp:'Stuur je code via WhatsApp en plak de code die je terugkrijgt. Na meer swipen: opnieuw uitwisselen.',
 langTitle:'Taal',listTitle:'Namenlijst',strict:'Alleen namen die precies gelijk klinken',againTitle:'Nog eens kijken',resetNo:"Leg alle nee's terug in de stapel",
 why:'<li>Alle namen moeten in het Nederlands en het Engels hetzelfde klinken, zoals Zoey.</li><li>Afgevallen: namen met een J of G (Julia: "Juu-lia" tegenover "Djoe-lia") en namen met ui, ij of oe.</li><li><b>Klinkt gelijk</b>: geen au, ou, ei of th, geen V of W aan het begin, en dezelfde klemtoon.</li><li><b>Klein verschil</b>: de kaart zegt wat er verschilt. Bijvoorbeeld een klinker (Iris: "Ie-ris" tegenover "Ai-ris"), de klemtoon (Sophie), de u (Luna), een eind-e (Rose), een V of W (Vera) of th (Thea).</li><li>Lucy, Ruby en Sunny tellen als gelijk: Nederlanders zeggen die op z\'n Engels.</li><li>Zoë en namen die erop rijmen zijn weggelaten. Namen met dezelfde eindklank als Zoey krijgen een seintje, want "Zoey &amp; Evie" klinkt als een rijmpje.</li><li>Betekenissen zijn de meest gangbare uitleg. Waar die onzeker is, staat er geen.</li><li>Jullie swipes worden per naam bewaard. Komen er later namen bij, dan blijven alle likes en matches staan.<span id="customn"></span></li>',
-authSub:'Swipe samen door ruim 1000 namen. Log in met je e-mailadres; je krijgt een code per e-mail.',email:'E-mailadres',sendCode:'Stuur code',
+authSub:'Swipe samen door ruim 1000 namen. Log in met je e-mailadres en wachtwoord.',password:'Wachtwoord',forgot:'Wachtwoord vergeten? Vraag om een nieuw tijdelijk wachtwoord.',newPwTitle:'Kies je eigen wachtwoord',newPwHelp:'Minimaal 8 tekens. Daarna werkt het tijdelijke wachtwoord niet meer.',save:'Opslaan',cancel:'Annuleren',changePw:'Wachtwoord wijzigen',pwShort:'Gebruik minimaal 8 tekens.',pwSame:'Kies een ander wachtwoord dan het vorige.',pwSaved:'Je nieuwe wachtwoord is opgeslagen.',badLogin:'E-mailadres of wachtwoord klopt niet.',loggingIn:'Even inloggen...',email:'E-mailadres',sendCode:'Stuur code',
 otp:'Code uit de e-mail',login:'Inloggen',otherEmail:'Ander e-mailadres',dname:'Hoe heet je?',dnameHelp:'Zo ziet je partner wie welke naam koos.',next:'Verder',
 allDone:'Alles gezien',allDoneTxt:"Bekijk jullie matches, of leg je nee's terug in de stapel voor een tweede ronde.",toMatches:'Naar matches',noBack:"Nee's terugleggen",
 sr:(n,m)=>`Zoey en ${n}.${m?' Betekenis: '+m+'.':''}`,diffPre:'Klein verschil in ',
@@ -300,7 +303,7 @@ codeTitle:'Connect with a code',myCode:'Your code',copy:'Copy my code',orLink:'O
 cmp:'Compare',unlink:'Disconnect code',codeHelp:'Send your code via WhatsApp and paste the one you get back. After more swiping, swap codes again.',
 langTitle:'Language',listTitle:'Name list',strict:'Only names that sound exactly the same',againTitle:'Second look',resetNo:"Put all the no's back in the stack",
 why:'<li>Every name has to sound the same in Dutch and in English, like Zoey.</li><li>Left out: names with a J or G (Julia is "Yoo-lia" in Dutch and "Joo-lia" in English) and names with the Dutch sounds ui, ij or oe.</li><li><b>Sounds the same</b>: no au, ou, ei or th, no V or W at the start, and the same stress.</li><li><b>Slight difference</b>: the card says what differs. For example a vowel (Iris: "Ee-ris" in Dutch, "Eye-ris" in English), the stress (Sophie), the u (Luna), a final e (Rose), a V or W (Vera) or th (Thea).</li><li>Lucy, Ruby and Sunny count as the same: Dutch speakers say them the English way.</li><li>Zoë and names that rhyme with it are left out. Names that end in the same sound as Zoey get a note, because "Zoey &amp; Evie" sounds like a nursery rhyme.</li><li>Meanings are the most common explanation. Where that is uncertain, none is given.</li><li>Your swipes are saved per name. If names are added later, all likes and matches stay.<span id="customn"></span></li>',
-authSub:'Swipe through 1000+ names together. Log in with your email address and we will email you a code.',email:'Email address',sendCode:'Send code',
+authSub:'Swipe through 1000+ names together. Log in with your email address and password.',password:'Password',forgot:'Forgot your password? Ask for a new temporary one.',newPwTitle:'Choose your own password',newPwHelp:'At least 8 characters. The temporary password stops working after this.',save:'Save',cancel:'Cancel',changePw:'Change password',pwShort:'Use at least 8 characters.',pwSame:'Choose a different password from the previous one.',pwSaved:'Your new password has been saved.',badLogin:'Email address or password is incorrect.',loggingIn:'Logging in...',email:'Email address',sendCode:'Send code',
 otp:'Code from the email',login:'Log in',otherEmail:'Use a different email',dname:"What's your name?",dnameHelp:'So your partner can see who picked which name.',next:'Continue',
 allDone:'All done',allDoneTxt:"Check your matches, or put your no's back in the stack for a second round.",toMatches:'See matches',noBack:"Put no's back",
 sr:(n,m)=>`Zoey and ${n}.${m?' Meaning: '+m+'.':''}`,diffPre:'Slight difference: ',
@@ -343,7 +346,7 @@ function applyStatic(){
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
 }
 function setLang(l){if(l===lang)return;lang=l;try{localStorage.setItem(LANG_KEY,l)}catch(e){}applyStatic();renderAll();
-  ['#authmsg','#addmsg','#cmsg'].forEach(s=>$(s).textContent='');if(!$('#f2').hidden&&lastEmail)$('#otpto').textContent=T('sentTo')(lastEmail)}
+  ['#authmsg','#addmsg','#cmsg'].forEach(s=>$(s).textContent='')}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='zusje-voor-zoey-v1';
@@ -607,34 +610,44 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('online',()=>{if(me){resync();pushSync()}});
 
 function showAuth(step){['f1','f2','f3'].forEach(f=>$('#'+f).hidden=f!==step);$('#auth').hidden=false;$('#authmsg').textContent='';
-  const el=step==='f1'?$('#email'):step==='f2'?$('#otp'):$('#dname');setTimeout(()=>el.focus(),50)}
+  const el=step==='f1'?($('#email').value?$('#pw'):$('#email')):step==='f2'?$('#npw'):$('#dname');setTimeout(()=>el.focus(),50)}
 function authError(e){
   const m=String(e&&e.message||'').toLowerCase(),st=e&&e.status;
   if(st===429||m.includes('rate')||m.includes('seconds'))return T('authRate');
   if(m.includes('signup')||m.includes('not allowed')||m.includes('not found')||m.includes('database error')||m.includes('gastenlijst'))return T('authNoAccess');
-  if(m.includes('expired')||m.includes('invalid')||m.includes('token'))return T('authBadCode');
+  if(m.includes('invalid login')||m.includes('credentials'))return T('badLogin');
+  if(m.includes('different from the old'))return T('pwSame');
+  if(m.includes('at least')||m.includes('weak'))return T('pwShort');
   if(m.includes('fetch')||m.includes('network'))return T('authNet');
   return T('authOther')(e&&e.message||T('unknown'));
 }
+function needsNewPw(u){return !!(u&&u.user_metadata&&u.user_metadata.must_change)}
+function askNewPw(u,cancellable){
+  return new Promise(res=>{
+    $('#email2').value=u.email||'';$('#npw').value='';$('#back').hidden=!cancellable;showAuth('f2');
+    $('#back').onclick=()=>{$('#auth').hidden=true;res(false)};
+    $('#f2').onsubmit=async e=>{e.preventDefault();const pw=$('#npw').value;if(pw.length<8){$('#authmsg').textContent=T('pwShort');return}
+      const btn=e.submitter||$('#f2 button');btn.disabled=true;
+      const {data,error}=await sb.auth.updateUser({password:pw,data:{must_change:false}});btn.disabled=false;
+      if(error){$('#authmsg').textContent=authError(error);return}
+      $('#npw').value='';res(data&&data.user||u)};
+  });
+}
+async function enter(u){if(needsNewPw(u)){const nu=await askNewPw(u,false);if(!nu)return;u=nu}startCloud(u)}
 function initCloud(){
   if(!window.supabase||!window.supabase.createClient){showAuth('f1');$('#f1').hidden=true;$('#authmsg').textContent=T('libFail');return}
   sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   $('#email').value=lastEmail;
-  $('#f1').onsubmit=async e=>{e.preventDefault();const email=$('#email').value.trim().toLowerCase();if(!email)return;
-    const btn=e.submitter||$('#f1 button');btn.disabled=true;$('#authmsg').textContent=T('sending');
-    const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});btn.disabled=false;
-    if(error){$('#authmsg').textContent=authError(error);return}
-    lastEmail=email;saveLocal();$('#otpto').textContent=T('sentTo')(email);showAuth('f2')};
-  $('#f2').onsubmit=async e=>{e.preventDefault();const token=$('#otp').value.replace(/\D/g,'');if(token.length<6){$('#authmsg').textContent=T('fullCode');return}
-    const btn=e.submitter||$('#f2 button');btn.disabled=true;$('#authmsg').textContent=T('checking');
-    const {data,error}=await sb.auth.verifyOtp({email:lastEmail,token,type:'email'});btn.disabled=false;
+  $('#f1').onsubmit=async e=>{e.preventDefault();const email=$('#email').value.trim().toLowerCase(),password=$('#pw').value;if(!email||!password)return;
+    const btn=e.submitter||$('#f1 button');btn.disabled=true;$('#authmsg').textContent=T('loggingIn');
+    const {data,error}=await sb.auth.signInWithPassword({email,password});btn.disabled=false;
     if(error||!data||!data.user){$('#authmsg').textContent=authError(error);return}
-    $('#otp').value='';$('#authmsg').textContent='';startCloud(data.user)};
-  $('#back').onclick=()=>showAuth('f1');
+    lastEmail=email;saveLocal();$('#pw').value='';$('#authmsg').textContent='';enter(data.user)};
+  $('#chpw').onclick=async()=>{const {data}=await sb.auth.getUser();if(!data||!data.user)return;const ok=await askNewPw(data.user,true);$('#auth').hidden=true;if(ok){note='';$('#status').textContent=T('pwSaved')}};
   $('#logout').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}
     if(channel)sb.removeChannel(channel);clearInterval(poll);
     me=null;myName='';live=false;remote={};owner=null;L.clear();SP.clear();N.clear();hist=[];queue=[];saveLocal();rebuildQueue();renderAll();show('swipe');showAuth('f1')};
-  sb.auth.getSession().then(({data})=>{const u=data&&data.session&&data.session.user;if(u)startCloud(u);else showAuth('f1')},()=>showAuth('f1'));
+  sb.auth.getSession().then(({data})=>{const u=data&&data.session&&data.session.user;if(u)enter(u);else showAuth('f1')},()=>showAuth('f1'));
 }
 
 if(!NAMES.length){applyStatic();document.querySelector('#deck').innerHTML=`<div class="empty"><h2>${T('noList')}</h2><p>${T('reload')}</p></div>`;}

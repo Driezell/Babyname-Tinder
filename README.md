@@ -5,7 +5,7 @@ Tinder-achtige babynamen-app voor twee telefoons, in het Nederlands en het Engel
 - 1029 meisjesnamen. 705 klinken in het Nederlands en Engels gelijk; 324 hebben een klein verschil (klinker, klemtoon, u, eind-e, V/W of th), dat op de kaart staat. In de app kun je de tweede groep uitzetten.
 
 ## Gebruiken
-- **Met inloggen (aanbevolen):** jullie loggen allebei in met een code per e-mail en zien elkaars matches live. Het Supabase-project staat klaar; de resterende stappen staan in [SETUP.md](SETUP.md).
+- **Met inloggen (aanbevolen):** jullie loggen allebei in met e-mailadres en wachtwoord en zien elkaars matches live. Het Supabase-project staat klaar; de resterende stappen staan in [SETUP.md](SETUP.md).
 - **Zonder inloggen:** laat `config.js` leeg. Swipes blijven op je telefoon en jullie koppelen via een code in WhatsApp.
 
 ## Bestanden
