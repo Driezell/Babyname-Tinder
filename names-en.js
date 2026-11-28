@@ -39,7 +39,7 @@ meanings: {
 'heilig':'holy','helder':'bright, clear','helder kind':'bright child','heldere schoonheid':'bright beauty','helderheid':'clarity','hemel':'sky, heaven',
 'hemel achterstevoren':'heaven spelled backwards','hemels':'heavenly','hemelse bloem':'heavenly flower','herboren':'reborn',
 'heuvel, ster':'hill, star','honing':'honey','honingbij':'honeybee','hooiveld':'hay meadow','hoop':'hope','huis van vijgen':'house of figs',
-'hulp':'help','hulst':'holly','ijverig':'industrious','ijzer':'iron','ik hou van je':'I love you','iris':'iris','ivoor':'ivory','jasmijn':'jasmine',
+'hulp':'help','hulst':'holly','ijverig':'industrious','ijzer':'iron','ik hou van je':'I love you','iris':'iris','jong groen':'young green shoot','ivoor':'ivory','jasmijn':'jasmine',
 'jong hert':'young deer','juweel':'jewel','kaasjeskruid':'mallow','kalm, geliefde':'calm, beloved','kalme hemel':'calm skies','kanaal':'channel',
 'kersenbloesem':'cherry blossom','kind van liefde':'child of love','klaproos':'poppy','kleermaker':'tailor','klein':'small','kleine beer':'little bear',
 'kleine roos':'little rose','klimop, trouw':'ivy, faithful','klimplant':'climbing vine','koningin':'queen','koninklijk':'royal',

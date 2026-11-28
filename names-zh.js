@@ -21,6 +21,8 @@ Riley|莱莉
 Lexi|莱茜
 Maddie|玛迪
 Nina|妮娜
+Chloe|克洛伊
+Zola|佐拉
 Lina|琳娜
 Mila|米拉
 Lisa|丽莎
@@ -1034,4 +1036,4 @@ Paulina|葆琳娜
 `;
 
 // Pinyin per character, as used in names.
-window.ZH_PINYIN = '米mǐ 娅yà 诺nuò 拉lā 艾ài 玛mǎ 莉lì 露lù 西xī 比bǐ 萝luó 茜xī 黛dài 伊yī 薇wēi 海hǎi 凯kǎi 莱lái 迪dí 妮nī 娜nà 琳lín 丽lì 莎shā 安ān 汉hàn 奥ào 维wéi 雅yǎ 娃wá 斯sī 贝bèi 扎zhā 塔tǎ 琪qí 宝bǎo 菲fēi 柏bǎi 特tè 蒂dì 卡kǎ 梅méi 索suǒ 恩ēn 碧bì 尔ěr 佩pèi 茉mò 霍huò 内nèi 泰tài 丝sī 弗fú 兰lán 桑sāng 克kè 亚yà 莫mò 芬fēn 金jīn 登dēng 奈nài 科kē 可kě 皮pí 帕pà 波bō 萨sà 森sēn 肯kěn 齐qí 花huā 瑟sè 美měi 乐lè 洛luò 蕾lěi 邦bāng 塞sài 敏mǐn 夏xià 瑞ruì 希xī 耶yē 惠huì 莲lián 伦lún 麦mài 欣xīn 达dá 爱ài 子zǐ 晶jīng 芭bā 珊shān 卓zhuó 历lì 阿ā 曼màn 东dōng 绫líng 布bù 门mén 德dé 香xiāng 儿ér 尚shàng 雪xuě 丹dān 朵duǒ 多duō 唐táng 埃āi 芙fú 法fǎ 费fèi 南nán 哈hā 珀pò 光guāng 瞳tóng 英yīng 茵yīn 万wàn 佳jiā 织zhī 纪jì 兹zī 逊xùn 真zhēn 明míng 咲xiào 桃táo 迈mài 七qī 葆bǎo 普pǔ 奎kuí 斐fěi 里lǐ 赛sài 沙shā 加jiā 嘉jiā 奇qí 肖xiào 蒙méng 悉xī 托tuō 翠cuì 尤yóu 辛xīn 康kāng 尼ní 谢xiè 赫hè 约yuē 菖chāng 蒲pú 乃nǎi 裕yù 央yāng 理lǐ 穗suì 直zhí 绪xù 空kōng 环huán 智zhì 洋yáng 姆mǔ 乌wū 瓦wǎ 雯wén 图tú 温wēn 努nǔ 典diǎn 泽zé 鲁lǔ 罗luó 劳láo 考kǎo 易yì 农nóng 丁dīng 派pài 宾bīn 苏sū 史shǐ 默mò 勒lè 厄è 休xiū 凡fán 利lì 优yōu 由yóu 樱yīng 遥yáo 玉yù 穆mù 祖zǔ 坦tǎn 雷léi 柳liǔ 伯bó 宁níng 珂kē 萍píng 威wēi 廉lián 旺wàng 也yě 纳nà 文wén 婷tíng 隆lóng 亨hēng 林lín 匹pǐ 白bái';
+window.ZH_PINYIN = '米mǐ 娅yà 诺nuò 拉lā 艾ài 玛mǎ 莉lì 露lù 西xī 比bǐ 萝luó 茜xī 黛dài 伊yī 薇wēi 海hǎi 凯kǎi 莱lái 迪dí 妮nī 娜nà 琳lín 丽lì 莎shā 安ān 汉hàn 奥ào 维wéi 雅yǎ 娃wá 斯sī 贝bèi 扎zhā 塔tǎ 琪qí 宝bǎo 菲fēi 柏bǎi 特tè 蒂dì 卡kǎ 梅méi 索suǒ 恩ēn 碧bì 尔ěr 佩pèi 茉mò 霍huò 内nèi 泰tài 丝sī 弗fú 兰lán 桑sāng 克kè 亚yà 莫mò 芬fēn 金jīn 登dēng 奈nài 科kē 可kě 皮pí 帕pà 波bō 萨sà 森sēn 肯kěn 齐qí 花huā 瑟sè 美měi 乐lè 洛luò 蕾lěi 邦bāng 塞sài 敏mǐn 夏xià 瑞ruì 希xī 耶yē 惠huì 莲lián 伦lún 麦mài 欣xīn 达dá 爱ài 子zǐ 晶jīng 芭bā 珊shān 卓zhuó 历lì 阿ā 曼màn 东dōng 绫líng 布bù 门mén 德dé 香xiāng 儿ér 尚shàng 雪xuě 丹dān 朵duǒ 多duō 唐táng 埃āi 芙fú 法fǎ 费fèi 南nán 哈hā 珀pò 光guāng 瞳tóng 英yīng 茵yīn 万wàn 佳jiā 织zhī 纪jì 兹zī 逊xùn 真zhēn 明míng 咲xiào 桃táo 迈mài 七qī 葆bǎo 普pǔ 奎kuí 斐fěi 里lǐ 赛sài 沙shā 加jiā 嘉jiā 奇qí 肖xiào 蒙méng 悉xī 托tuō 翠cuì 尤yóu 辛xīn 康kāng 尼ní 谢xiè 赫hè 约yuē 菖chāng 蒲pú 乃nǎi 裕yù 央yāng 理lǐ 穗suì 直zhí 绪xù 空kōng 环huán 智zhì 洋yáng 姆mǔ 乌wū 瓦wǎ 雯wén 图tú 温wēn 努nǔ 典diǎn 泽zé 鲁lǔ 罗luó 劳láo 考kǎo 易yì 农nóng 丁dīng 派pài 宾bīn 苏sū 史shǐ 默mò 勒lè 厄è 休xiū 凡fán 利lì 优yōu 由yóu 樱yīng 遥yáo 玉yù 穆mù 祖zǔ 坦tǎn 雷léi 柳liǔ 伯bó 宁níng 珂kē 萍píng 威wēi 廉lián 旺wàng 也yě 纳nà 文wén 婷tíng 隆lóng 亨hēng 林lín 匹pǐ 白bái 佐zuǒ';

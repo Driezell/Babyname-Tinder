@@ -24,6 +24,8 @@ Riley|Iers|moedig
 Lexi|Grieks|beschermster
 Maddie|Hebreeuws|uit Magdala
 Nina|Spaans|meisje
+Chloe|Grieks|jong groen
+Zola|Italiaans|
 Lina|Arabisch|teder, zacht
 Mila|Slavisch|lief, dierbaar
 Lisa|Hebreeuws|God is overvloed
