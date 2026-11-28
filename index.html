@@ -54,13 +54,17 @@ main{position:relative;min-height:0}
 .stamp.yes{left:26px;color:var(--yes);transform:rotate(-14deg);opacity:var(--y,0)}
 .stamp.no{right:26px;color:var(--no);transform:rotate(14deg);opacity:var(--n,0)}
 .stamp.sup{left:50%;top:auto;bottom:36px;color:var(--ink);transform:translateX(-50%);opacity:var(--s,0)}
-.show-yes .stamp.yes,.show-no .stamp.no,.show-super .stamp.sup{opacity:1}
+.stamp.veto{left:50%;color:var(--fill);transform:translateX(-50%);opacity:var(--v,0)}
+.show-yes .stamp.yes,.show-no .stamp.no,.show-super .stamp.sup,.show-veto .stamp.veto{opacity:1}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px;border:1.5px dashed var(--line);border-radius:24px}
 .empty h2{font:400 38px/1.05 "Instrument Serif",Georgia,serif;margin:0}
 .empty p{margin:0;color:var(--soft);max-width:30ch}
 .tip{text-align:center;font-size:14px;color:var(--soft);margin:0 0 10px;white-space:nowrap}
 .tip b{color:var(--ink);font-weight:600}
-.acts{display:flex;justify-content:center;align-items:center;gap:16px;padding-bottom:12px}
+.acts{display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,16px);padding-bottom:12px}
+.rb.veto{color:var(--fill)}
+.chip.v{text-decoration:line-through;color:var(--soft)}
+.chip.v small{text-decoration:none;display:inline-block;margin-left:6px;color:var(--fill);font-weight:600}
 .rb{display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--line);background:var(--card);transition:transform .12s}
 .rb:active{transform:scale(.92)}
 .rb:focus-visible,.tab:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--yes);outline-offset:2px}
@@ -123,7 +127,7 @@ details li{margin-bottom:6px}
 .lang button{border:0;background:none;padding:8px 14px;min-height:44px;font-weight:600;font-size:14px;color:var(--soft)}
 .lang button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .lang.top{display:flex;width:max-content;margin:-4vh 0 18px auto}
-@media (max-height:620px){.sprig{display:none}.mean{margin-top:10px;font-size:21px}.pre{font-size:22px}.inner{padding:14px 12px}.rb.big{width:58px;height:58px}.rb.mid{width:50px;height:50px}.rb.sm{width:44px;height:44px}.acts{padding-bottom:8px}.tip{margin-bottom:6px}}
+@media (max-height:620px){.sprig{display:none}.mean{margin-top:10px;font-size:21px}.pre{font-size:22px}.inner{padding:14px 12px}.rb.big{width:56px;height:56px}.rb.mid{width:48px;height:48px}.rb.sm{width:44px;height:44px}.acts{padding-bottom:8px}.tip{margin-bottom:6px}}
 @media (prefers-reduced-motion:reduce){.card,.rb{transition:none!important}}
 </style>
 </head>
@@ -138,6 +142,7 @@ details li{margin-bottom:6px}
       <div id="deck"></div>
       <p class="tip" id="tip" data-th="tip"></p>
       <div class="acts">
+        <button class="rb sm veto" id="bVeto" data-ta="aVeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg></button>
         <button class="rb big no" id="bNo" data-ta="aNo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <button class="rb sm un" id="bUndo" data-ta="aUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h5"/><path d="M4.8 9A8 8 0 1 1 4 13"/></svg></button>
         <button class="rb mid sup" id="bSup" data-ta="aSup"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.8 5.9 6.2.7-4.6 4.3 1.3 6.2L12 17l-5.7 3.1 1.3-6.2L3 9.6l6.2-.7z"/></svg></button>
@@ -190,6 +195,9 @@ details li{margin-bottom:6px}
         <h3 data-t="againTitle"></h3>
         <p id="notxt"></p>
         <button class="btn ghost" id="resetNo" data-t="resetNo"></button>
+        <h3 style="margin-top:18px"><span data-t="vetoTitle"></span> <span id="vetoc"></span></h3>
+        <p data-t="vetoHint"></p>
+        <div class="chips" id="vetos"></div>
       </div>
       <details>
         <summary id="whyh"></summary>
@@ -257,8 +265,8 @@ function addCustom(x){const n=tidy(x.n);if(!okName(n)||BY.has(n)||CUSTOM.has(n))
 const $=s=>document.querySelector(s);
 const E=window.NAMES_EN||{origins:{},meanings:{}};
 const I18N={
-nl:{title:'Zusje voor Zoey',h1:'Zusje voor <i>Zoey</i>',tip:'<b>&larr;</b> nee &nbsp;&middot;&nbsp; <b>&uarr;</b> topfavoriet &nbsp;&middot;&nbsp; ja <b>&rarr;</b>',
-aNo:'Nee',aUndo:'Ongedaan maken',aSup:'Topfavoriet',aYes:'Ja',tabSwipe:'Swipen',tabMatches:'Matches',tabShare:'Delen',navLabel:'Onderdelen',
+nl:{title:'Zusje voor Zoey',h1:'Zusje voor <i>Zoey</i>',tip:'<b>&larr;</b> nee &middot; <b>&darr;</b> nooit &middot; <b>&uarr;</b> top &middot; ja <b>&rarr;</b>',
+aNo:'Nee',aVeto:'Absoluut niet',veto:'NOOIT',vetoTitle:"Veto's",vetoHint:'Namen met een veto zien jullie allebei niet meer en worden nooit een match. Tik op een van jouw veto\'s om hem in te trekken.',vetoNone:"Nog geen veto's.",vetoBy:l=>`veto van ${l}`,yourVeto:'jouw veto',aUndo:'Ongedaan maken',aSup:'Topfavoriet',aYes:'Ja',tabSwipe:'Swipen',tabMatches:'Matches',tabShare:'Delen',navLabel:'Onderdelen',
 mTitle:'Jullie matches',favTitle:'Jouw favorieten',favHint:'Tik op een naam om hem terug in de stapel te leggen.',
 addTitle:'Zelf een naam bedacht?',addHint:'Hij komt bij jouw favorieten en bovenaan de stapel van je partner.',addName:'Naam',addPh:'Bijvoorbeeld Lieve',
 addMean:'Betekenis <span class="opt">(mag leeg)</span>',addBtn:'Toevoegen',shTitle:'Samen swipen',logout:'Uitloggen',
@@ -294,8 +302,8 @@ authBadCode:'Deze code klopt niet of is verlopen. Vraag een nieuwe code aan.',au
 authOther:m=>'Dat lukte niet: '+m,unknown:'onbekende fout',sending:'Code wordt verstuurd...',sentTo:e=>`Verstuurd naar ${e}. Kijk ook in je spam.`,
 fullCode:'Typ de hele code.',checking:'Even controleren...',libFail:'De inlogdienst kon niet laden. Controleer je internet en herlaad de pagina.',
 noList:'Namenlijst niet geladen',reload:'Herlaad de pagina.'},
-en:{title:'A Sister for Zoey',h1:'A sister for <i>Zoey</i>',tip:'<b>&larr;</b> no &nbsp;&middot;&nbsp; <b>&uarr;</b> top pick &nbsp;&middot;&nbsp; yes <b>&rarr;</b>',
-aNo:'No',aUndo:'Undo',aSup:'Top pick',aYes:'Yes',tabSwipe:'Swipe',tabMatches:'Matches',tabShare:'Share',navLabel:'Sections',
+en:{title:'A Sister for Zoey',h1:'A sister for <i>Zoey</i>',tip:'<b>&larr;</b> no &middot; <b>&darr;</b> never &middot; <b>&uarr;</b> top &middot; yes <b>&rarr;</b>',
+aNo:'No',aVeto:'Absolutely not',veto:'NEVER',vetoTitle:'Vetoes',vetoHint:'Neither of you will see vetoed names again, and they can never become a match. Tap one of your vetoes to withdraw it.',vetoNone:'No vetoes yet.',vetoBy:l=>`vetoed by ${l}`,yourVeto:'your veto',aUndo:'Undo',aSup:'Top pick',aYes:'Yes',tabSwipe:'Swipe',tabMatches:'Matches',tabShare:'Share',navLabel:'Sections',
 mTitle:'Your matches',favTitle:'Your favourites',favHint:'Tap a name to put it back in the stack.',
 addTitle:'Thought of a name yourself?',addHint:"It goes into your favourites and to the top of your partner's stack.",addName:'Name',addPh:'For example Lieve',
 addMean:'Meaning <span class="opt">(optional)</span>',addBtn:'Add',shTitle:'Swipe together',logout:'Log out',
@@ -354,8 +362,8 @@ const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e)
 const valid=a=>Array.isArray(a)?a.filter(okName):[];
 const saved=store.get();
 (Array.isArray(saved.c)?saved.c:[]).forEach(x=>x&&addCustom(x));
-let L=new Set(valid(saved.l)),SP=new Set(valid(saved.s)),N=new Set(valid(saved.n));
-let codeP=saved.p?{l:valid(saved.p.l),s:valid(saved.p.s)}:null;
+let L=new Set(valid(saved.l)),SP=new Set(valid(saved.s)),N=new Set(valid(saved.n)),V=new Set(valid(saved.v));
+let codeP=saved.p?{l:valid(saved.p.l),s:valid(saved.p.s),v:valid(saved.p.v)}:null;
 let strict=!!saved.strict,hist=valid(saved.h);
 let queue=[],remote={},labels={},busy=false,view='swipe';
 const CFG=window.ZOEY_CONFIG||{};
@@ -365,10 +373,13 @@ const readOnly=false;
 const SPRIG='<svg class="sprig" viewBox="0 0 150 34" aria-hidden="true"><path d="M6 26C44 8 106 8 144 26"/><ellipse class="lf" cx="34" cy="17" rx="8" ry="3" transform="rotate(-32 34 17)"/><ellipse class="lf" cx="52" cy="12" rx="8" ry="3" transform="rotate(24 52 12)"/><ellipse class="lf" cx="98" cy="12" rx="8" ry="3" transform="rotate(-24 98 12)"/><ellipse class="lf" cx="116" cy="17" rx="8" ry="3" transform="rotate(32 116 17)"/><circle class="bl" cx="75" cy="9" r="4"/><circle class="bl" cx="68" cy="13" r="2.4"/><circle class="bl" cx="82" cy="13" r="2.4"/></svg>';
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-const avail=n=>!strict||!info(n).c;
-const open=n=>!L.has(n)&&!N.has(n);
+// A veto from either partner takes a name out of both stacks and out of every match.
+function partnerVetoes(){const s=new Set();Object.values(remote).forEach(v=>(v.v||[]).forEach(n=>s.add(n)));if(codeP)(codeP.v||[]).forEach(n=>s.add(n));return s}
+function vetoedBy(n){const ls=[];Object.entries(remote).forEach(([id,v])=>{if((v.v||[]).includes(n))ls.push(labels[id]||T('partner'))});if(codeP&&(codeP.v||[]).includes(n))ls.push(T('partnerCode'));return ls}
+const avail=n=>(!strict||!info(n).c)&&!partnerVetoes().has(n);
+const open=n=>!L.has(n)&&!N.has(n)&&!V.has(n);
 function rebuildQueue(){queue=queue.filter(n=>open(n)&&avail(n));const inQ=new Set(queue);const fresh=allNames().map(x=>x.n).filter(n=>open(n)&&avail(n)&&!inQ.has(n));const mine=fresh.filter(n=>CUSTOM.has(n));queue=mine.concat(queue,shuffle(fresh.filter(n=>!CUSTOM.has(n))))}
-function saveLocal(){store.set({l:[...L],s:[...SP],n:[...N],p:codeP,strict,h:hist,c:[...CUSTOM.values()],o:owner,e:lastEmail})}
+function saveLocal(){store.set({l:[...L],s:[...SP],n:[...N],v:[...V],p:codeP,strict,h:hist,c:[...CUSTOM.values()],o:owner,e:lastEmail})}
 let lastEmail=typeof saved.e==='string'?saved.e:'';
 function persist(){saveLocal();pushSync()}
 
@@ -379,7 +390,8 @@ function partners(){
 }
 function matchesWith(p){
   const score=n=>(SP.has(n)?2:0)+(p.s.has(n)?2:0);
-  return [...L].filter(n=>p.l.has(n)).sort((a,b)=>score(b)-score(a)||a.localeCompare(b));
+  const pv=partnerVetoes();
+  return [...L].filter(n=>p.l.has(n)&&!pv.has(n)&&!V.has(n)).sort((a,b)=>score(b)-score(a)||a.localeCompare(b));
 }
 function hintFor(x){
   if(x.c)return{t:T('diffPre')+T('diff')[x.c],d:1};
@@ -392,7 +404,7 @@ function cardHTML(x,i){
   const len=Math.max(x.n.length,3);
   const fs=`min(108px,14vh,calc((min(100vw,540px) - 110px) / ${len*0.5}))`;
   const h=hintFor(x);
-  return `<div class="card${i?' back':''}" style="--i:${i}" data-n="${esc(x.n)}"><span class="stamp yes">${T('yes')}</span><span class="stamp no">${T('no')}</span><span class="stamp sup">${T('sup')}</span><div class="inner"><p class="pre">Zoey &amp;</p><h2 class="nm" style="font-size:${fs}">${esc(x.n)}</h2>${x.m?`<p class="mean">“${esc(trM(x.m))}”</p>`:'<span style="height:14px" aria-hidden="true"></span>'}<p class="orig">${CUSTOM.has(x.n)&&!BY.has(x.n)?'':esc(trO(x.o))+' · '}${x.n.replace(/[- ']/g,'').length} letters</p>${h?`<p class="hint${h.d?' diff':''}">${esc(h.t)}</p>`:''}${SPRIG}</div></div>`;
+  return `<div class="card${i?' back':''}" style="--i:${i}" data-n="${esc(x.n)}"><span class="stamp yes">${T('yes')}</span><span class="stamp no">${T('no')}</span><span class="stamp sup">${T('sup')}</span><span class="stamp veto">${T('veto')}</span><div class="inner"><p class="pre">Zoey &amp;</p><h2 class="nm" style="font-size:${fs}">${esc(x.n)}</h2>${x.m?`<p class="mean">“${esc(trM(x.m))}”</p>`:'<span style="height:14px" aria-hidden="true"></span>'}<p class="orig">${CUSTOM.has(x.n)&&!BY.has(x.n)?'':esc(trO(x.o))+' · '}${x.n.replace(/[- ']/g,'').length} letters</p>${h?`<p class="hint${h.d?' diff':''}">${esc(h.t)}</p>`:''}${SPRIG}</div></div>`;
 }
 function renderDeck(){
   const deck=$('#deck');
@@ -403,7 +415,7 @@ function renderDeck(){
     bindTop();
     const x=info(queue[0]);$('#sr').textContent=T('sr')(x.n,trM(x.m));
   }
-  ['#bNo','#bYes','#bSup'].forEach(s=>$(s).disabled=!queue.length);
+  ['#bNo','#bYes','#bSup','#bVeto'].forEach(s=>$(s).disabled=!queue.length);
   $('#bUndo').disabled=!hist.length;
   $('#tip').hidden=L.size+N.size>=5||!queue.length;
 }
@@ -433,15 +445,15 @@ async function renderMatches(){
     }).join('');
   }
   $('#favc').textContent=`(${L.size})`;
-  $('#favs').innerHTML=L.size?[...L].sort((a,b)=>(SP.has(b)-SP.has(a))||a.localeCompare(b)).map(n=>`<button class="chip${SP.has(n)?' s':''}" data-un="${esc(n)}">${SP.has(n)?'★ ':''}${esc(n)}</button>`).join(''):`<p class="sub">${T('noFavs')}</p>`;
+  $('#favs').innerHTML=L.size?[...L].sort((a,b)=>(SP.has(b)-SP.has(a))||a.localeCompare(b)).map(n=>{const vb=vetoedBy(n);return `<button class="chip${SP.has(n)?' s':''}${vb.length?' v':''}" data-un="${esc(n)}">${SP.has(n)?'★ ':''}${esc(n)}${vb.length?`<small>${esc(T('vetoBy')(vb.join(T('and'))))}</small>`:''}</button>`}).join(''):`<p class="sub">${T('noFavs')}</p>`;
 }
 function b64(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function myRaw(){return b64([...L].map(n=>SP.has(n)?n+'*':n).join(','))}
+function myRaw(){return b64([...L].map(n=>SP.has(n)?n+'*':n).concat([...V].map(n=>n+'!')).join(','))}
 function decode(str){
   str=(str||'').trim();const m=str.match(/Z1\.([\w-]+)/)||str.match(/z=([\w-]+)/);const raw=m?m[1]:str;
   try{const s=decodeURIComponent(escape(atob(raw.replace(/-/g,'+').replace(/_/g,'/'))));const l=[],sp=[];
-    for(const t of s.split(',')){const sup=t.endsWith('*');const n=sup?t.slice(0,-1):t;if(okName(n)){l.push(n);if(sup)sp.push(n)}}
-    return l.length?{l,s:sp}:null}catch(e){return null}
+    const v=[];for(const t of s.split(',')){if(t.endsWith('!')){const n=t.slice(0,-1);if(okName(n))v.push(n);continue}const sup=t.endsWith('*');const n=sup?t.slice(0,-1):t;if(okName(n)){l.push(n);if(sup)sp.push(n)}}
+    return l.length||v.length?{l,s:sp,v}:null}catch(e){return null}
 }
 // Names a partner liked that this list does not know (their own additions) join this deck too.
 function learn(list,origin){let added=false;list.forEach(n=>{if(!BY.has(n)&&!CUSTOM.has(n)&&addCustom({n,o:origin}))added=true});if(added){rebuildQueue();saveLocal()}return added}
@@ -458,7 +470,7 @@ function renderShare(){
     st.textContent=T('localStatus');
   }
   const raw=myRaw();
-  $('#mycode').value=L.size?'Z1.'+raw:T('swipeFirst');
+  $('#mycode').value=L.size||V.size?'Z1.'+raw:T('swipeFirst');
   const canLink=!cloud&&/^https?:$/.test(location.protocol)&&L.size;
   $('#linkp').hidden=!canLink;
   if(canLink){const u=location.origin+location.pathname+'#z='+raw;const a=$('#mylink');a.href=u;a.textContent=u.length>70?u.slice(0,67)+'…':u}
@@ -468,6 +480,8 @@ function renderShare(){
   $('#strictn').textContent=T('strictN')(nStrict,all.length);
   $('#notxt').textContent=T('noTxt')(N.size);
   $('#resetNo').disabled=!N.size;
+  $('#vetoc').textContent=`(${V.size})`;
+  $('#vetos').innerHTML=V.size?[...V].sort((a,b)=>a.localeCompare(b)).map(n=>`<button class="chip v" data-unveto="${esc(n)}">${esc(n)}</button>`).join(''):`<p class="sub">${T('vetoNone')}</p>`;
   $('#whyh').textContent=T('whyH')(NAMES.length);
   $('#customn').textContent=T('customN')(CUSTOM.size);
 }
@@ -475,26 +489,26 @@ function renderAll(){renderDeck();renderHeader();renderMatches();renderShare()}
 
 function decide(kind){
   if(busy)return;const el=$('#deck .card:last-child');if(!el)return;busy=true;
-  const w=innerWidth*1.2,t=kind==='yes'?`translate(${w}px,40px) rotate(24deg)`:kind==='no'?`translate(${-w}px,40px) rotate(-24deg)`:`translate(0,${-innerHeight}px)`;
+  const w=innerWidth*1.2,t=kind==='yes'?`translate(${w}px,40px) rotate(24deg)`:kind==='no'?`translate(${-w}px,40px) rotate(-24deg)`:kind==='veto'?`translate(0,${innerHeight}px)`:`translate(0,${-innerHeight}px)`;
   el.classList.add('show-'+kind);el.style.transition='transform .3s ease-in,opacity .3s';el.style.transform=t;el.style.opacity='0';
   setTimeout(()=>{busy=false;commit(el.dataset.n,kind)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:280);
 }
 function commit(n,kind){
   queue=queue.filter(q=>q!==n);
-  if(kind==='no')N.add(n);else{L.add(n);if(kind==='super')SP.add(n)}
+  if(kind==='no')N.add(n);else if(kind==='veto')V.add(n);else{L.add(n);if(kind==='super')SP.add(n)}
   hist.push(n);if(hist.length>50)hist.shift();
   persist();renderAll();
-  if(kind!=='no'){const p=partners().find(p=>p.l.has(n));if(p)showMatch(n,p)}
+  if(kind==='yes'||kind==='super'){const pv=partnerVetoes();const p=partners().find(p=>p.l.has(n));if(p&&!pv.has(n))showMatch(n,p)}
 }
-function undo(){const n=hist.pop();if(!n)return;L.delete(n);SP.delete(n);N.delete(n);queue.unshift(n);persist();renderAll()}
+function undo(){const n=hist.pop();if(!n)return;L.delete(n);SP.delete(n);N.delete(n);V.delete(n);queue.unshift(n);persist();renderAll()}
 function bindTop(){
   const el=$('#deck .card:last-child');if(!el)return;let sx=0,sy=0,dx=0,dy=0,pid=null;
   const cl=v=>Math.max(0,Math.min(1,v));
   el.onpointerdown=e=>{if(busy)return;pid=e.pointerId;try{el.setPointerCapture(pid)}catch(_){}sx=e.clientX;sy=e.clientY;dx=dy=0;el.style.transition='none'};
-  el.onpointermove=e=>{if(e.pointerId!==pid)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/16}deg)`;el.style.setProperty('--y',cl(dx/100));el.style.setProperty('--n',cl(-dx/100));el.style.setProperty('--s',Math.abs(dx)<70?cl((-dy-30)/90):0)};
+  el.onpointermove=e=>{if(e.pointerId!==pid)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/16}deg)`;el.style.setProperty('--y',cl(dx/100));el.style.setProperty('--n',cl(-dx/100));el.style.setProperty('--s',Math.abs(dx)<70?cl((-dy-30)/90):0);el.style.setProperty('--v',Math.abs(dx)<70?cl((dy-30)/90):0)};
   const end=e=>{if(e.pointerId!==pid)return;pid=null;
-    if(dx>100)decide('yes');else if(dx<-100)decide('no');else if(dy<-110&&Math.abs(dx)<90)decide('super');
-    else{el.style.transition='transform .25s';el.style.transform='';['--y','--n','--s'].forEach(v=>el.style.setProperty(v,0))}};
+    if(dx>100)decide('yes');else if(dx<-100)decide('no');else if(dy<-110&&Math.abs(dx)<90)decide('super');else if(dy>110&&Math.abs(dx)<90)decide('veto');
+    else{el.style.transition='transform .25s';el.style.transform='';['--y','--n','--s','--v'].forEach(v=>el.style.setProperty(v,0))}};
   el.onpointerup=end;el.onpointercancel=end;
 }
 function showMatch(n,p){
@@ -506,18 +520,19 @@ $('#over').addEventListener('click',()=>{$('#over').hidden=true});
 
 function show(v){view=v;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v))}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-v],[data-go],[data-act],[data-un]');if(!t)return;
+  const t=e.target.closest('[data-v],[data-go],[data-act],[data-un],[data-unveto]');if(!t)return;
   if(t.dataset.v)show(t.dataset.v);
   if(t.dataset.go)show(t.dataset.go);
   if(t.dataset.act==='resetNo')resetNo();
+  if(t.dataset.unveto){const n=t.dataset.unveto;V.delete(n);hist=hist.filter(h=>h!==n);queue.unshift(n);persist();renderAll()}
   if(t.dataset.un){const n=t.dataset.un;L.delete(n);SP.delete(n);hist=hist.filter(h=>h!==n);queue.unshift(n);persist();renderAll()}
 });
-function resetNo(){if(!N.size)return;N.clear();hist=hist.filter(n=>L.has(n));rebuildQueue();persist();renderAll();show('swipe')}
-$('#bNo').onclick=()=>decide('no');$('#bYes').onclick=()=>decide('yes');$('#bSup').onclick=()=>decide('super');$('#bUndo').onclick=undo;
+function resetNo(){if(!N.size)return;N.clear();hist=hist.filter(n=>L.has(n)||V.has(n));rebuildQueue();persist();renderAll();show('swipe')}
+$('#bNo').onclick=()=>decide('no');$('#bVeto').onclick=()=>decide('veto');$('#bYes').onclick=()=>decide('yes');$('#bSup').onclick=()=>decide('super');$('#bUndo').onclick=undo;
 $('#resetNo').onclick=resetNo;
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 $('#strict').onchange=e=>{strict=e.target.checked;rebuildQueue();saveLocal();renderAll()};
-document.addEventListener('keydown',e=>{if(view!=='swipe'||e.target.matches('textarea,input'))return;if(e.key==='ArrowRight')decide('yes');if(e.key==='ArrowLeft')decide('no');if(e.key==='ArrowUp')decide('super');if(e.key==='Backspace')undo()});
+document.addEventListener('keydown',e=>{if(view!=='swipe'||e.target.matches('textarea,input'))return;if(e.key==='ArrowRight')decide('yes');if(e.key==='ArrowLeft')decide('no');if(e.key==='ArrowUp')decide('super');if(e.key==='ArrowDown')decide('veto');if(e.key==='Backspace')undo()});
 $('#copy').onclick=async()=>{const ta=$('#mycode');if(!L.size)return;try{await navigator.clipboard.writeText(ta.value);$('#cmsg').textContent=T('copied')}catch(e){ta.focus();ta.select();$('#cmsg').textContent=T('copyManual')}};
 $('#cmp').onclick=()=>{const p=decode($('#pcode').value);if(!p){$('#cmsg').textContent=T('badCode');return}
   codeP=p;learn(p.l,'Toegevoegd door je partner');persist();$('#pcode').value='';const ms=matchesWith({l:new Set(p.l),s:new Set(p.s)});$('#cmsg').textContent=T('linked')(ms.length);renderAll();if(ms.length)show('matches')};
@@ -539,21 +554,23 @@ let writing=false,dirty=false,retry=null;
 async function pushSync(){
   if(!sb||!me)return;if(writing){dirty=true;return}writing=true;
   let failed=false;
-  try{const {error}=await sb.from('swipes').upsert({user_id:me,display_name:myName,liked:[...L],top:[...SP],nope:[...N],updated_at:new Date().toISOString()});if(error)throw error;if(note){note='';renderShare()}}
+  try{const {error}=await sb.from('swipes').upsert({user_id:me,display_name:myName,liked:[...L],top:[...SP],nope:[...N],veto:[...V],updated_at:new Date().toISOString()});if(error)throw error;if(note){note='';renderShare()}}
   catch(e){failed=true;note='offline';renderShare()}
   writing=false;
   if(failed){clearTimeout(retry);retry=setTimeout(pushSync,8000)}else if(dirty){dirty=false;pushSync()}
 }
 function adopt(v){
   const before=L.size+'/'+N.size+'/'+SP.size;
-  valid(v.liked).forEach(n=>L.add(n));valid(v.top).forEach(n=>SP.add(n));valid(v.nope).forEach(n=>{if(!L.has(n))N.add(n)});
-  N.forEach(n=>{if(L.has(n))N.delete(n)});
-  const same=valid(v.liked).length===L.size&&valid(v.nope).length===N.size&&valid(v.top).length===SP.size;
-  rebuildQueue();saveLocal();return !same||before!==L.size+'/'+N.size+'/'+SP.size;
+  const before2=before+'/'+V.size;
+  valid(v.veto).forEach(n=>V.add(n));
+  valid(v.liked).forEach(n=>{if(!V.has(n))L.add(n)});valid(v.top).forEach(n=>{if(L.has(n))SP.add(n)});valid(v.nope).forEach(n=>{if(!L.has(n)&&!V.has(n))N.add(n)});
+  V.forEach(n=>{L.delete(n);SP.delete(n);N.delete(n)});N.forEach(n=>{if(L.has(n))N.delete(n)});
+  const same=valid(v.liked).length===L.size&&valid(v.nope).length===N.size&&valid(v.top).length===SP.size&&valid(v.veto).length===V.size;
+  rebuildQueue();saveLocal();return !same||before2!==L.size+'/'+N.size+'/'+SP.size+'/'+V.size;
 }
 function takeRow(r){
   if(!r||typeof r.user_id!=='string'||r.user_id===me)return false;
-  const prev=remote[r.user_id];remote[r.user_id]={l:valid(r.liked),s:valid(r.top)};
+  const prev=remote[r.user_id];remote[r.user_id]={l:valid(r.liked),s:valid(r.top),v:valid(r.veto)};
   labels[r.user_id]=tidy(r.display_name).slice(0,30)||'';
   learn(remote[r.user_id].l,'Toegevoegd door je partner');
   return prev;
@@ -577,7 +594,7 @@ let channel=null,poll=null;
 async function startCloud(u){
   me=u.id;
   // Swipes on this phone that belong to someone else (a partner who logged out here) never merge into this account.
-  if(owner&&owner!==me){L.clear();SP.clear();N.clear();hist=[];codeP=null}
+  if(owner&&owner!==me){L.clear();SP.clear();N.clear();V.clear();hist=[];codeP=null}
   owner=me;saveLocal();
   let mine=null;
   try{mine=await refresh()}catch(e){note='dbDown';}
@@ -597,7 +614,7 @@ async function startCloud(u){
   if(channel)sb.removeChannel(channel);
   channel=sb.channel('zusje-voor-zoey')
     .on('postgres_changes',{event:'*',schema:'public',table:'swipes'},p=>{const r=p.new;if(!r||r.user_id===me)return;const prev=takeRow(r);
-      const fresh=remote[r.user_id].l.filter(n=>L.has(n)&&!(prev&&prev.l.includes(n)));
+      const pv=partnerVetoes();const fresh=remote[r.user_id].l.filter(n=>L.has(n)&&!pv.has(n)&&!(prev&&prev.l.includes(n)));
       rebuildQueue();renderAll();
       if(fresh.length&&$('#over').hidden)showMatch(fresh[0],{label:labels[r.user_id]||T('partner')})})
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'custom_names'},p=>{if(takeCustom(p.new)){rebuildQueue();saveLocal();renderAll()}})
@@ -605,7 +622,7 @@ async function startCloud(u){
   clearInterval(poll);
   poll=setInterval(()=>{if(document.visibilityState==='visible')resync()},60000);
 }
-async function resync(){try{await refresh();note='';renderAll();if(dirty||retry)pushSync()}catch(e){}}
+async function resync(){try{await refresh();note='';rebuildQueue();renderAll();if(dirty||retry)pushSync()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me)resync()});
 addEventListener('online',()=>{if(me){resync();pushSync()}});
 
@@ -646,7 +663,7 @@ function initCloud(){
   $('#chpw').onclick=async()=>{const {data}=await sb.auth.getUser();if(!data||!data.user)return;const ok=await askNewPw(data.user,true);$('#auth').hidden=true;if(ok){note='';$('#status').textContent=T('pwSaved')}};
   $('#logout').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}
     if(channel)sb.removeChannel(channel);clearInterval(poll);
-    me=null;myName='';live=false;remote={};owner=null;L.clear();SP.clear();N.clear();hist=[];queue=[];saveLocal();rebuildQueue();renderAll();show('swipe');showAuth('f1')};
+    me=null;myName='';live=false;remote={};owner=null;L.clear();SP.clear();N.clear();V.clear();hist=[];queue=[];saveLocal();rebuildQueue();renderAll();show('swipe');showAuth('f1')};
   sb.auth.getSession().then(({data})=>{const u=data&&data.session&&data.session.user;if(u)enter(u);else showAuth('f1')},()=>showAuth('f1'));
 }
 

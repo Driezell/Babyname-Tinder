@@ -13,6 +13,7 @@ create table if not exists public.swipes (
   liked        text[] not null default '{}',
   top          text[] not null default '{}',
   nope         text[] not null default '{}',
+  veto         text[] not null default '{}',
   updated_at   timestamptz not null default now()
 );
 
@@ -42,6 +43,8 @@ create policy "eigen namen lezen" on public.custom_names
   for select to authenticated using (true);
 create policy "eigen namen toevoegen" on public.custom_names
   for insert to authenticated with check (added_by = (select auth.uid()));
+
+alter table public.swipes add column if not exists veto text[] not null default '{}';
 
 -- Live updates naar de telefoon van je partner.
 do $$
