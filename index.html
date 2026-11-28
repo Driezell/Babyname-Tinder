@@ -17,7 +17,7 @@
    COLOUR blush ground, aubergine ink, poppy red for yes; night version in deep plum
    TYPE Instrument Serif for names + Figtree for UI
    LAYOUT one phone screen: title row, card stack filling the middle, round action buttons, tab bar */
-:root{color-scheme:light dark;--bg:light-dark(#f2cfc8,#1c0d15);--ink:light-dark(#3a1426,#f7e4e1);--soft:light-dark(#7d4f60,#c9a3b0);--card:light-dark(#fffaf8,#3a1d2e);--line:light-dark(#e3b3aa,#6e4562);--yes:light-dark(#cf3b33,#ff6b5e);--no:light-dark(#6d5560,#c3a8b4);--panel:light-dark(#f9e4df,#2c1622);--ok:light-dark(#2f8a57,#5fd08f);--fill:#cf3b33}
+:root{color-scheme:light dark;--bg:light-dark(#f2cfc8,#1c0d15);--ink:light-dark(#3a1426,#f7e4e1);--soft:light-dark(#6f4252,#c9a3b0);--card:light-dark(#fffaf8,#3a1d2e);--line:light-dark(#e3b3aa,#8a5b7a);--yes:light-dark(#cf3b33,#ff6b5e);--no:light-dark(#6d5560,#c3a8b4);--panel:light-dark(#f9e4df,#2c1622);--ok:light-dark(#2f8a57,#5fd08f);--fill:#cf3b33}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -91,7 +91,11 @@ h3{font-size:16px;margin:26px 0 6px}
 .panel h3{margin:0 0 6px}
 .panel p{margin:0 0 10px;font-size:15px}
 label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-textarea{width:100%;font:15px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;resize:none;overflow-wrap:anywhere}
+textarea,input[type=text]{width:100%;font:15px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;resize:none;overflow-wrap:anywhere}
+input[type=text]{font:16px/1.4 Figtree,system-ui,sans-serif;min-height:44px}
+.opt{font-weight:400;color:var(--soft)}
+.addn{margin-top:26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
 .btn{border:0;border-radius:99px;padding:11px 18px;background:var(--ink);color:var(--card);font-weight:600;margin-top:8px;min-height:44px}
 .btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -107,7 +111,7 @@ details li{margin-bottom:6px}
 #over .big{font:400 clamp(64px,22vw,120px)/.95 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;overflow-wrap:anywhere}
 #over .w{font-size:16px}
 #over .btn{background:#fff;color:#a8241d;margin-top:22px}
-@media (max-height:700px){.sprig{display:none}.mean{margin-top:10px;font-size:21px}.pre{font-size:22px}.inner{padding:14px 12px}.rb.big{width:58px;height:58px}.rb.mid{width:50px;height:50px}.rb.sm{width:42px;height:42px}.acts{padding-bottom:8px}.tip{margin-bottom:6px}}
+@media (max-height:620px){.sprig{display:none}.mean{margin-top:10px;font-size:21px}.pre{font-size:22px}.inner{padding:14px 12px}.rb.big{width:58px;height:58px}.rb.mid{width:50px;height:50px}.rb.sm{width:44px;height:44px}.acts{padding-bottom:8px}.tip{margin-bottom:6px}}
 @media (prefers-reduced-motion:reduce){.card,.rb{transition:none!important}}
 </style>
 </head>
@@ -118,7 +122,7 @@ details li{margin-bottom:6px}
     <div class="prog"><span class="live" id="live" hidden>live</span><span id="prog"></span></div>
   </header>
   <main>
-    <section class="view" id="v-swipe">
+    <section class="view" id="v-swipe" role="tabpanel" aria-label="Swipen">
       <div id="deck"></div>
       <p class="tip" id="tip"><b>&larr;</b> nee &nbsp;&middot;&nbsp; <b>&uarr;</b> topfavoriet &nbsp;&middot;&nbsp; ja <b>&rarr;</b></p>
       <div class="acts">
@@ -128,15 +132,25 @@ details li{margin-bottom:6px}
         <button class="rb big yes" id="bYes" aria-label="Ja"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button>
       </div>
     </section>
-    <section class="view scroll" id="v-matches" hidden>
+    <section class="view scroll" id="v-matches" role="tabpanel" aria-label="Matches" hidden>
       <h2 class="vt">Jullie matches</h2>
       <p class="sub" id="msub"></p>
       <div id="mlist"></div>
       <h3>Jouw favorieten <span id="favc"></span></h3>
       <p class="sub">Tik op een naam om hem terug in de stapel te leggen.</p>
       <div class="chips" id="favs"></div>
+      <form class="panel addn" id="addf" autocomplete="off">
+        <h3>Zelf een naam bedacht?</h3>
+        <p>Hij komt bij jouw favorieten en bovenaan de stapel van je partner.</p>
+        <label for="addn">Naam</label>
+        <input id="addn" type="text" maxlength="30" placeholder="Bijvoorbeeld Lieve" enterkeyhint="done">
+        <label for="addm">Betekenis <span class="opt">(mag leeg)</span></label>
+        <input id="addm" type="text" maxlength="60">
+        <div class="row"><button class="btn" type="submit">Toevoegen</button></div>
+        <p class="msg" id="addmsg" role="status"></p>
+      </form>
     </section>
-    <section class="view scroll" id="v-share" hidden>
+    <section class="view scroll" id="v-share" role="tabpanel" aria-label="Delen" hidden>
       <h2 class="vt">Samen swipen</h2>
       <p class="status" id="status"></p>
       <div class="panel">
@@ -170,29 +184,41 @@ details li{margin-bottom:6px}
           <li>Lucy, Ruby en Sunny tellen als gelijk: Nederlanders zeggen die op z'n Engels.</li>
           <li>Zoë en namen die erop rijmen zijn weggelaten. Namen met dezelfde eindklank als Zoey krijgen een seintje, want "Zoey &amp; Evie" klinkt als een rijmpje.</li>
           <li>Betekenissen zijn de meest gangbare uitleg. Waar die onzeker is, staat er geen.</li>
+          <li>Jullie swipes worden per naam bewaard. Komen er later namen bij, dan blijven alle likes en matches staan.<span id="customn"></span></li>
         </ul>
       </details>
     </section>
   </main>
-  <nav role="tablist">
-    <button class="tab" role="tab" data-v="swipe" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="12" height="16" rx="2.5"/><path d="M19 7v12a2 2 0 0 1-2 2H8"/></svg>Swipen</button>
-    <button class="tab" role="tab" data-v="matches" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>Matches<span class="badge" id="mbadge" hidden></span></button>
-    <button class="tab" role="tab" data-v="share" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M11 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></svg>Delen</button>
+  <nav role="tablist" aria-label="Onderdelen">
+    <button class="tab" role="tab" data-v="swipe" aria-controls="v-swipe" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="12" height="16" rx="2.5"/><path d="M19 7v12a2 2 0 0 1-2 2H8"/></svg>Swipen</button>
+    <button class="tab" role="tab" data-v="matches" aria-controls="v-matches" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>Matches<span class="badge" id="mbadge" hidden></span></button>
+    <button class="tab" role="tab" data-v="share" aria-controls="v-share" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M11 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></svg>Delen</button>
   </nav>
 </div>
-<div id="over" hidden></div>
+<div id="over" hidden role="dialog" aria-modal="true" aria-label="Match"></div>
+<p class="sr" id="sr" aria-live="polite"></p>
 <script src="names.js"></script>
 <script>
 {
 const NAMES=(window.NAMES_RAW||'').trim().split('\n').map(r=>{const[n,o,m,c]=r.split('|').map(s=>(s||'').trim());return{n,o,m,c}}).filter(x=>x.n);
 const BY=new Map(NAMES.map(x=>[x.n,x]));
-const DIFF={k:'een klinker klinkt net anders',t:'de klemtoon ligt anders',u:'de u (NL uu, EN oe)',e:'de eind-e (NL wel, EN niet)',v:'de V of W',th:'de th (NL t, EN th)'};
+// Swipes are stored by name, never by position, and names that are not (or no longer) in the list are kept.
+// So adding, reordering or correcting names in names.js never deletes a like or a match.
+const NAME_RE=/^[\p{L}][\p{L}' -]{0,29}$/u;
+const okName=n=>typeof n==='string'&&NAME_RE.test(n);
+const CUSTOM=new Map();
+const info=n=>BY.get(n)||CUSTOM.get(n)||{n,o:'Eerder bewaard',m:'',c:''};
+const allNames=()=>NAMES.concat([...CUSTOM.values()].filter(x=>!BY.has(x.n)));
+function tidy(s){s=String(s||'').trim().replace(/\s+/g,' ');return s?s.charAt(0).toLocaleUpperCase('nl')+s.slice(1):s}
+function addCustom(x){const n=tidy(x.n);if(!okName(n)||BY.has(n)||CUSTOM.has(n))return null;const e={n,o:String(x.o||'Eigen toevoeging').slice(0,40),m:String(x.m||'').slice(0,60),c:''};CUSTOM.set(n,e);return e}
+const DIFF={k:'de klinker',t:'de klemtoon',u:'de u',e:'de eind-e',v:'de V of W',th:'de th'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='zusje-voor-zoey-v1';
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
-const valid=a=>Array.isArray(a)?a.filter(n=>typeof n==='string'&&BY.has(n)):[];
+const valid=a=>Array.isArray(a)?a.filter(okName):[];
 const saved=store.get();
+(Array.isArray(saved.c)?saved.c:[]).forEach(x=>x&&addCustom(x));
 let L=new Set(valid(saved.l)),SP=new Set(valid(saved.s)),N=new Set(valid(saved.n));
 let codeP=saved.p?{l:valid(saved.p.l),s:valid(saved.p.s)}:null;
 let strict=!!saved.strict,hist=valid(saved.h);
@@ -202,10 +228,10 @@ const inClaude=!!(window.claude&&window.claude.use);
 const SPRIG='<svg class="sprig" viewBox="0 0 150 34" aria-hidden="true"><path d="M6 26C44 8 106 8 144 26"/><ellipse class="lf" cx="34" cy="17" rx="8" ry="3" transform="rotate(-32 34 17)"/><ellipse class="lf" cx="52" cy="12" rx="8" ry="3" transform="rotate(24 52 12)"/><ellipse class="lf" cx="98" cy="12" rx="8" ry="3" transform="rotate(-24 98 12)"/><ellipse class="lf" cx="116" cy="17" rx="8" ry="3" transform="rotate(32 116 17)"/><circle class="bl" cx="75" cy="9" r="4"/><circle class="bl" cx="68" cy="13" r="2.4"/><circle class="bl" cx="82" cy="13" r="2.4"/></svg>';
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-const avail=n=>!strict||!BY.get(n).c;
+const avail=n=>!strict||!info(n).c;
 const open=n=>!L.has(n)&&!N.has(n);
-function rebuildQueue(){queue=queue.filter(n=>open(n)&&avail(n));const inQ=new Set(queue);queue=queue.concat(shuffle(NAMES.map(x=>x.n).filter(n=>open(n)&&avail(n)&&!inQ.has(n))))}
-function saveLocal(){store.set({l:[...L],s:[...SP],n:[...N],p:codeP,strict,h:hist})}
+function rebuildQueue(){queue=queue.filter(n=>open(n)&&avail(n));const inQ=new Set(queue);const fresh=allNames().map(x=>x.n).filter(n=>open(n)&&avail(n)&&!inQ.has(n));const mine=fresh.filter(n=>CUSTOM.has(n));queue=mine.concat(queue,shuffle(fresh.filter(n=>!CUSTOM.has(n))))}
+function saveLocal(){store.set({l:[...L],s:[...SP],n:[...N],p:codeP,strict,h:hist,c:[...CUSTOM.values()]})}
 function persist(){saveLocal();pushSync()}
 
 function partners(){
@@ -218,7 +244,8 @@ function matchesWith(p){
   return [...L].filter(n=>p.l.has(n)).sort((a,b)=>score(b)-score(a)||a.localeCompare(b));
 }
 function hintFor(x){
-  if(x.c)return{t:'Klein verschil: '+DIFF[x.c],d:1};
+  if(x.c)return{t:'Klein verschil in '+DIFF[x.c],d:1};
+  if(CUSTOM.has(x.n)&&!BY.has(x.n))return{t:x.o};
   if(/^z/i.test(x.n))return{t:'Begint ook met een Z'};
   if(/(y|ie|ey|i)$/i.test(x.n))return{t:'Zelfde eindklank als Zoey'};
   return null;
@@ -227,22 +254,23 @@ function cardHTML(x,i){
   const len=Math.max(x.n.length,3);
   const fs=`min(108px,14vh,calc((min(100vw,540px) - 110px) / ${len*0.5}))`;
   const h=hintFor(x);
-  return `<div class="card${i?' back':''}" style="--i:${i}" data-n="${esc(x.n)}"><span class="stamp yes">JA</span><span class="stamp no">NEE</span><span class="stamp sup">TOP</span><div class="inner"><p class="pre">Zoey &amp;</p><h2 class="nm" style="font-size:${fs}">${esc(x.n)}</h2>${x.m?`<p class="mean">“${esc(x.m)}”</p>`:'<p class="mean" aria-hidden="true">&nbsp;</p>'}<p class="orig">${esc(x.o)} · ${x.n.replace(/-/g,'').length} letters</p>${h?`<p class="hint${h.d?' diff':''}">${esc(h.t)}</p>`:''}${SPRIG}</div></div>`;
+  return `<div class="card${i?' back':''}" style="--i:${i}" data-n="${esc(x.n)}"><span class="stamp yes">JA</span><span class="stamp no">NEE</span><span class="stamp sup">TOP</span><div class="inner"><p class="pre">Zoey &amp;</p><h2 class="nm" style="font-size:${fs}">${esc(x.n)}</h2>${x.m?`<p class="mean">“${esc(x.m)}”</p>`:'<span style="height:14px" aria-hidden="true"></span>'}<p class="orig">${CUSTOM.has(x.n)&&!BY.has(x.n)?'':esc(x.o)+' · '}${x.n.replace(/[- ']/g,'').length} letters</p>${h?`<p class="hint${h.d?' diff':''}">${esc(h.t)}</p>`:''}${SPRIG}</div></div>`;
 }
 function renderDeck(){
   const deck=$('#deck');
   if(!queue.length){
     deck.innerHTML=`<div class="empty"><h2>Alles gezien</h2><p>Bekijk jullie matches, of leg je nee's terug in de stapel voor een tweede ronde.</p><div class="row" style="justify-content:center"><button class="btn" data-go="matches">Naar matches</button><button class="btn ghost" data-act="resetNo">Nee's terugleggen</button></div></div>`;
   }else{
-    deck.innerHTML=queue.slice(0,3).map((n,i)=>cardHTML(BY.get(n),i)).reverse().join('');
+    deck.innerHTML=queue.slice(0,3).map((n,i)=>cardHTML(info(n),i)).reverse().join('');
     bindTop();
+    const x=info(queue[0]);$('#sr').textContent=`Zoey en ${x.n}. ${x.m?'Betekenis: '+x.m+'.':''}`;
   }
   ['#bNo','#bYes','#bSup'].forEach(s=>$(s).disabled=!queue.length);
   $('#bUndo').disabled=!hist.length;
   $('#tip').hidden=L.size+N.size>=5||!queue.length;
 }
 function renderHeader(){
-  const pool=NAMES.filter(x=>avail(x.n));
+  const pool=allNames().filter(x=>avail(x.n));
   const seen=pool.filter(x=>!open(x.n)).length;
   $('#prog').innerHTML=`<b>${seen}</b> / ${pool.length}`;
   $('#live').hidden=!(live&&!readOnly);
@@ -265,7 +293,7 @@ async function renderMatches(){
       const ms=matchesWith(p);
       const head=ps.length>1?`<p class="who">Met ${esc(p.label)}</p>`:'';
       if(!ms.length)return head+`<div class="panel"><p>Nog geen matches met ${esc(p.label)}. Blijf swipen.</p></div>`;
-      return head+ms.map(n=>{const x=BY.get(n);const st=[SP.has(n)?'<span>top voor jou</span>':'',p.s.has(n)?`<span>top voor ${esc(p.label)}</span>`:''].join('');return `<div class="match"><span class="n">${esc(n)}</span><span class="stars">${st}</span><span class="m">Zoey &amp; ${esc(n)} · ${esc(x.o)}${x.m?`, “${esc(x.m)}”`:''}${x.c?' · klein verschil':''}</span></div>`}).join('');
+      return head+ms.map(n=>{const x=info(n);const st=[SP.has(n)?'<span>top voor jou</span>':'',p.s.has(n)?`<span>top voor ${esc(p.label)}</span>`:''].join('');return `<div class="match"><span class="n">${esc(n)}</span><span class="stars">${st}</span><span class="m">Zoey &amp; ${esc(n)} · ${esc(x.o)}${x.m?`, “${esc(x.m)}”`:''}${x.c?' · klein verschil':''}</span></div>`}).join('');
     }).join('');
   }
   $('#favc').textContent=`(${L.size})`;
@@ -276,9 +304,11 @@ function myRaw(){return b64([...L].map(n=>SP.has(n)?n+'*':n).join(','))}
 function decode(str){
   str=(str||'').trim();const m=str.match(/Z1\.([\w-]+)/)||str.match(/z=([\w-]+)/);const raw=m?m[1]:str;
   try{const s=decodeURIComponent(escape(atob(raw.replace(/-/g,'+').replace(/_/g,'/'))));const l=[],sp=[];
-    for(const t of s.split(',')){const sup=t.endsWith('*');const n=sup?t.slice(0,-1):t;if(BY.has(n)){l.push(n);if(sup)sp.push(n)}}
+    for(const t of s.split(',')){const sup=t.endsWith('*');const n=sup?t.slice(0,-1):t;if(okName(n)){l.push(n);if(sup)sp.push(n)}}
     return l.length?{l,s:sp}:null}catch(e){return null}
 }
+// Names a partner liked that this list does not know (their own additions) join this deck too.
+function learn(list,origin){let added=false;list.forEach(n=>{if(!BY.has(n)&&!CUSTOM.has(n)&&addCustom({n,o:origin}))added=true});if(added){rebuildQueue();saveLocal()}return added}
 function renderShare(){
   const st=$('#status');
   if(live&&!readOnly){
@@ -297,11 +327,12 @@ function renderShare(){
   if(canLink){const u=location.origin+location.pathname+'#z='+raw;const a=$('#mylink');a.href=u;a.textContent=u.length>70?u.slice(0,67)+'…':u}
   $('#unlink').hidden=!codeP;
   $('#strict').checked=strict;
-  const nStrict=NAMES.filter(x=>!x.c).length;
-  $('#strictn').textContent=`(${nStrict} van de ${NAMES.length})`;
+  const all=allNames(),nStrict=all.filter(x=>!x.c).length;
+  $('#strictn').textContent=`(${nStrict} van de ${all.length})`;
   $('#notxt').textContent=N.size?`Je hebt ${N.size} ${N.size===1?'naam':'namen'} afgewezen. Smaak verandert soms na een paar weken.`:'Je hebt nog geen namen afgewezen.';
   $('#resetNo').disabled=!N.size;
   $('#whyh').textContent=`Hoe zijn deze ${NAMES.length} namen gekozen?`;
+  $('#customn').textContent=CUSTOM.size?` Jullie hebben zelf ${CUSTOM.size} ${CUSTOM.size===1?'naam':'namen'} toegevoegd.`:'';
 }
 function renderAll(){renderDeck();renderHeader();renderMatches();renderShare()}
 
@@ -351,8 +382,20 @@ $('#strict').onchange=e=>{strict=e.target.checked;rebuildQueue();saveLocal();ren
 document.addEventListener('keydown',e=>{if(view!=='swipe'||e.target.matches('textarea,input'))return;if(e.key==='ArrowRight')decide('yes');if(e.key==='ArrowLeft')decide('no');if(e.key==='ArrowUp')decide('super');if(e.key==='Backspace')undo()});
 $('#copy').onclick=async()=>{const ta=$('#mycode');if(!L.size)return;try{await navigator.clipboard.writeText(ta.value);$('#cmsg').textContent='Gekopieerd. Plak hem in WhatsApp.'}catch(e){ta.focus();ta.select();$('#cmsg').textContent='Kopieer de geselecteerde tekst handmatig.'}};
 $('#cmp').onclick=()=>{const p=decode($('#pcode').value);if(!p){$('#cmsg').textContent='Deze code herken ik niet. Plak de hele code, inclusief Z1.';return}
-  codeP=p;persist();$('#pcode').value='';const ms=matchesWith({l:new Set(p.l),s:new Set(p.s)});$('#cmsg').textContent=`Gekoppeld: ${ms.length} ${ms.length===1?'match':'matches'}.`;renderAll();if(ms.length)show('matches')};
+  codeP=p;learn(p.l,'Toegevoegd door je partner');persist();$('#pcode').value='';const ms=matchesWith({l:new Set(p.l),s:new Set(p.s)});$('#cmsg').textContent=`Gekoppeld: ${ms.length} ${ms.length===1?'match':'matches'}.`;renderAll();if(ms.length)show('matches')};
 $('#unlink').onclick=()=>{codeP=null;persist();$('#cmsg').textContent='Code ontkoppeld.';renderAll()};
+const docId=n=>'n-'+b64(n);
+$('#addf').onsubmit=e=>{
+  e.preventDefault();const msg=$('#addmsg');const n=tidy($('#addn').value);
+  if(!okName(n)){msg.textContent='Gebruik alleen letters, een spatie, koppelteken of apostrof (max. 30 tekens).';return}
+  const known=[...BY.keys(),...CUSTOM.keys()].find(k=>k.toLocaleLowerCase('nl')===n.toLocaleLowerCase('nl'));
+  if(known){msg.textContent=L.has(known)?`${known} staat al bij je favorieten.`:`${known} stond al in de lijst. Ik heb hem bij je favorieten gezet.`;if(!L.has(known)){N.delete(known);L.add(known);queue=queue.filter(q=>q!==known);persist();renderAll()}return}
+  const x=addCustom({n,m:$('#addm').value.trim(),o:'Eigen toevoeging'});if(!x)return;
+  L.add(n);N.delete(n);hist.push(n);rebuildQueue();persist();
+  if(db&&me&&live&&!readOnly)db.collection('custom').doc(docId(n)).set({n:x.n,m:x.m,by:me}).catch(()=>{});
+  $('#addn').value='';$('#addm').value='';msg.textContent=`${n} is toegevoegd aan je favorieten.`;renderAll();
+  const p=partners().find(p=>p.l.has(n));if(p)showMatch(n,p);
+};
 
 let writing=false,dirty=false;
 async function pushSync(){
@@ -379,16 +422,27 @@ async function initDb(){
     const r={};let mine=null;
     for(const d of snap.docs){const v=d.data()||{};if(d.id===me)mine=v;else r[d.id]={l:valid(v.l),s:valid(v.s)}}
     remote=r;
+    Object.values(r).forEach(v=>learn(v.l,'Toegevoegd door je partner'));
     if(!snap.metadata.fromCache){clearTimeout(timer);live=true;
       if(first){first=false;const changed=mine?adopt(mine):(L.size||N.size);if(changed)pushSync()}}
     renderAll();
   },e=>{clearTimeout(timer);live=false;note='De gedeelde opslag is niet bereikbaar.';renderAll()});
+  db.collection('custom').onSnapshot(snap=>{
+    let added=false;
+    for(const d of snap.docs){const v=d.data()||{};const n=tidy(v.n);if(!okName(n)||BY.has(n))continue;
+      const ex=CUSTOM.get(n);
+      if(!ex){if(addCustom({n,m:typeof v.m==='string'?v.m:'',o:v.by===me?'Eigen toevoeging':'Toegevoegd door je partner'}))added=true}
+      else if(!ex.m&&typeof v.m==='string'&&v.m){ex.m=v.m.slice(0,60);added=true}}
+    if(added){rebuildQueue();saveLocal();renderAll()}
+  },()=>{});
+  // Names added on this device before live sync was available reach the partner now.
+  [...CUSTOM.values()].filter(x=>x.o==='Eigen toevoeging').forEach(x=>db.collection('custom').doc(docId(x.n)).set({n:x.n,m:x.m,by:me}).catch(()=>{}));
 }
 
 if(!NAMES.length){document.querySelector('#deck').innerHTML='<div class="empty"><h2>Namenlijst niet geladen</h2><p>Herlaad de pagina.</p></div>';}
 else{
   const hm=location.hash.match(/z=([\w-]+)/);
-  if(hm){const p=decode(hm[1]);if(p){codeP=p;saveLocal()}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  if(hm){const p=decode(hm[1]);if(p){codeP=p;learn(p.l,'Toegevoegd door je partner');saveLocal()}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   rebuildQueue();renderAll();
   if(hm&&codeP)show('matches');
   initDb();
