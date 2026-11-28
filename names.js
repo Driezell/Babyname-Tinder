@@ -16,6 +16,7 @@ Ruby|Engels|robijn
 Rosie|Latijn|roosje
 Daisy|Engels|madeliefje
 Evie|Hebreeuws|leven
+Evy|Hebreeuws|leven
 Ellie|Grieks|licht
 Millie|Germaans|zachte kracht
 Hailey|Engels|hooiveld
@@ -25,13 +26,16 @@ Lexi|Grieks|beschermster
 Maddie|Hebreeuws|uit Magdala
 Nina|Spaans|meisje
 Chloe|Grieks|jong groen
+Phoebe|Grieks|stralend
 Zola|Italiaans|
 Lina|Arabisch|teder, zacht
 Mila|Slavisch|lief, dierbaar
 Lisa|Hebreeuws|God is overvloed
 Sara|Hebreeuws|prinses
+Sarah|Hebreeuws|prinses
 Anna|Hebreeuws|genade
 Hanna|Hebreeuws|genade
+Hannah|Hebreeuws|genade
 Olivia|Latijn|olijfboom, vrede
 Aria|Italiaans|melodie, lucht
 Maya|Sanskriet|droom
@@ -49,6 +53,7 @@ Tara|Iers|heuvel, ster
 Lara|Latijn|beschermster
 Kira|Perzisch|zon
 Romy|Latijn|rozemarijn
+Romee|Latijn|rozemarijn
 Bo|Scandinavisch|leven
 Faye|Engels|fee
 Skye|Schots|hemel
@@ -58,7 +63,7 @@ Katie|Grieks|zuiver
 Lola|Spaans|roepnaam van Dolores
 Ayla|Turks|maanlicht
 Malia|Hawaiiaans|kalm, geliefde
-Kaya|Japans|rustplek
+Kaya|Japans|
 Nika|Grieks|overwinning
 Elin|Scandinavisch|licht
 Alina|Slavisch|licht, edel
@@ -352,6 +357,7 @@ Marta|Arameeus|vrouwe
 Martina|Latijn|van Mars
 Masha|Russisch|
 Matilda|Germaans|sterke strijdster
+Harriet|Germaans|heerseres van het huis
 Maxima|Latijn|de grootste
 Mariam|Arabisch|
 Maryam|Arabisch|
@@ -601,9 +607,9 @@ Arisha|Perzisch|
 Esmay|Engels||k
 Kalina|Slavisch|
 Lilia|Latijn|lelie
-Liliane|Frans|lelie
-Lisanne|Nederlands|
-Marlene|Duits|
+Liliane|Frans|lelie|e
+Lisanne|Nederlands||e
+Marlene|Duits||e
 Melika|Perzisch|
 Mirella|Italiaans|wonderlijk
 Nadina|Slavisch|hoop
@@ -645,7 +651,7 @@ Ruby-Mae|Engels||k
 Ellie-Mae|Engels||k
 Ally|Germaans|edel
 Allie|Germaans|edel
-Annalise|Duits|genade
+Annalise|Duits|genade|e
 Bree|Iers|kracht
 Brielle|Frans|
 Brittany|Frans|uit Bretagne
@@ -752,7 +758,7 @@ Erin|Iers|Ierland|k
 Esme|Frans|bemind|k
 Esmee|Frans|bemind|k
 Estelle|Frans|ster|e
-Esther|Perzisch|ster|th
+Esther|Perzisch|ster
 Eva|Hebreeuws|leven|k
 Evelyn|Engels||k
 Felicia|Latijn|gelukkig|k
@@ -836,7 +842,7 @@ Selene|Grieks|maan|e
 Simone|Hebreeuws|God heeft gehoord|e
 Sloane|Iers|strijdster|k
 Sophie|Grieks|wijsheid|t
-Stacey|Grieks|opstanding|k
+Stacey|Grieks|opstanding
 Stephanie|Grieks|kroon|t
 Summer|Engels|zomer|u
 Susanna|Hebreeuws|lelie|u
@@ -935,7 +941,7 @@ Renee|Frans|herboren|t
 Ilaria-Rose|Engels||k
 Kalista|Grieks|mooiste|k
 Isadora|Grieks|geschenk van Isis|k
-Theresa|Grieks|oogster|th
+Theresa|Grieks|oogster
 Bethan|Welsh||th
 Carys-Mae|Engels||k
 Maia|Grieks|moeder|k
@@ -1027,7 +1033,7 @@ Malva|Latijn|kaasjeskruid
 Pernilla|Zweeds|
 Lorelei|Duits|verleidster|k
 Luciana|Latijn|licht|u
-Nathalie|Latijn|geboortedag|th
+Nathalie|Latijn|geboortedag
 Elisabeth|Hebreeuws|God is overvloed|th
 Lisette|Frans|God is overvloed|e
 Leonie|Latijn|leeuwin|k

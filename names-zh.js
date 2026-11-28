@@ -13,6 +13,7 @@ Ruby|露比
 Rosie|萝茜
 Daisy|黛西
 Evie|伊薇
+Evy|伊薇
 Ellie|艾莉
 Millie|米莉
 Hailey|海莉
@@ -22,13 +23,16 @@ Lexi|莱茜
 Maddie|玛迪
 Nina|妮娜
 Chloe|克洛伊
+Phoebe|菲比
 Zola|佐拉
 Lina|琳娜
 Mila|米拉
 Lisa|丽莎
 Sara|莎拉
+Sarah|莎拉
 Anna|安娜
 Hanna|汉娜
+Hannah|汉娜
 Olivia|奥莉维娅
 Aria|艾莉娅
 Maya|玛雅
@@ -46,6 +50,7 @@ Tara|塔拉
 Lara|拉拉
 Kira|琪拉
 Romy|萝米
+Romee|萝美
 Bo|宝
 Faye|菲
 Skye|斯凯
@@ -349,6 +354,7 @@ Marta|玛塔
 Martina|玛蒂娜
 Masha|玛莎
 Matilda|玛蒂尔达
+Harriet|哈莉特
 Maxima|玛克西玛
 Mariam|玛丽安
 Maryam|玛丽安
@@ -650,7 +656,7 @@ Caitlyn|凯特琳
 Cali|凯莉
 Carys|卡莉丝
 Delaney|德兰妮
-Dixie|迪克西
+Dixie|迪茜
 Ellis|艾莉丝
 Emmy|艾米
 Emery|艾美瑞
@@ -676,7 +682,7 @@ Millie-Rose|米莉萝丝
 Minnie|米妮
 Nellie|内莉
 Nettie|内蒂
-Pixie|皮克西
+Pixie|皮茜
 Reese|瑞丝
 Romilly|萝米莉
 Rosalind|萝莎琳
@@ -688,7 +694,7 @@ Tallulah|塔露拉
 Tatum|塔图姆
 Teddy|泰迪
 Tillie|蒂莉
-Trixie|翠克西
+Trixie|翠茜
 Wynnie|温妮
 Zinnia|辛妮娅
 Ada|艾达
